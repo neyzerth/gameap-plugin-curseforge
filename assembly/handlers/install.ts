@@ -15,7 +15,7 @@ import { parseModRequest, ModRequest } from "./common";
 import { resolveTargetVersion, fetchOneVersion, validateCompat } from "./resolve";
 import { ModrinthVersion } from "../modrinth/types";
 import { LoaderSpec } from "../modrinth/loaders";
-import { InstalledMod, loadInstalled, saveInstalled, findByProject } from "../store/installed_repo";
+import { InstalledMod, loadInstalled, addOrReplace, findByProject } from "../store/installed_repo";
 import { resolveRequired, ResolvedDep } from "../core/deps";
 import { downloadVerified, MAX_FILE_SIZE } from "../core/download";
 import { targetPaths, ensureFolder, placeFile, removeVariants, fileExists } from "../core/installer";
@@ -138,7 +138,8 @@ function installItem(ctx: ServerCtx, spec: LoaderSpec, gameVersion: string, item
   }
 
   installed.push(entry);
-  if (!saveInstalled(ctx.serverId, installed)) {
+  // Reload-merge so a sibling install running concurrently is not overwritten.
+  if (!addOrReplace(ctx.serverId, entry)) {
     // Compensate: drop the just-uploaded file and the unsaved entry.
     remove(ctx.nodeId, paths.enabledAbs, false);
     installed.pop();

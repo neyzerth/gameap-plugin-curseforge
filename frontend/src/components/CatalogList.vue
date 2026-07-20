@@ -17,6 +17,8 @@
                 <n-select
                     v-model:value="selectedCategories"
                     :options="categoryOptions"
+                    :render-label="renderCategoryLabel"
+                    :render-tag="renderCategoryTag"
                     multiple
                     filterable
                     clearable
@@ -44,10 +46,11 @@
 
 <script setup lang="ts">
 import { h, ref, computed, resolveComponent, onMounted } from "vue";
-import { NInput, NSelect, NPagination } from "naive-ui";
+import { NInput, NSelect, NPagination, NTag } from "naive-ui";
 import { usePluginTrans } from "@gameap/plugin-sdk";
 import { search, getCategories, iconProxyUrl, apiErrorMessage } from "../api/plugin";
 import { formatNumber, timeAgo, categoryLabel } from "../lib/format";
+import { categoryIconSvg } from "../lib/categoryIcons";
 import type { ModrinthHit } from "../types";
 
 const props = defineProps<{
@@ -81,6 +84,47 @@ const totalHits = ref(0);
 const selectedCategories = ref<string[]>([]);
 const categoryOptions = ref<{ label: string; value: string }[]>([]);
 let debounce = 0;
+
+// Category select rendering: show each category's Modrinth icon before its label, both in the
+// dropdown rows (render-label) and on the selected chips (render-tag). Icons are static SVG
+// strings injected via innerHTML; the wrapping span fixes the pixel size and shrink-0 keeps it
+// from squishing in the flex row.
+type CategoryOption = { label?: string; value?: string | number };
+
+const categoryIcon = (slug: string, px = 16) =>
+    h("span", {
+        class: "inline-flex items-center justify-center shrink-0",
+        style: `width:${px}px;height:${px}px`,
+        innerHTML: categoryIconSvg(slug),
+    });
+
+const renderCategoryLabel = (option: CategoryOption) =>
+    h("div", { class: "flex items-center gap-2" }, [
+        categoryIcon(String(option.value)),
+        h("span", { class: "truncate" }, option.label as string),
+    ]);
+
+const renderCategoryTag = ({ option, handleClose }: { option: CategoryOption; handleClose: () => void }) =>
+    h(
+        NTag,
+        {
+            size: "small",
+            closable: true,
+            // preventDefault keeps the close click from toggling the select popover / stealing focus
+            onMousedown: (e: MouseEvent) => e.preventDefault(),
+            onClose: (e: MouseEvent) => {
+                e.stopPropagation();
+                handleClose();
+            },
+        },
+        {
+            default: () =>
+                h("span", { class: "inline-flex items-center gap-1" }, [
+                    categoryIcon(String(option.value), 14),
+                    h("span", option.label as string),
+                ]),
+        }
+    );
 
 const pageCount = computed(() => Math.min(Math.ceil(totalHits.value / LIMIT), 500));
 const installedSet = computed(() => new Set(props.installedIds));

@@ -41,6 +41,9 @@ export declare function host_nodefs_upload(ptr: u32, size: u32): u64;
 @external("gameap-nodefs", "remove")
 export declare function host_nodefs_remove(ptr: u32, size: u32): u64;
 
+@external("gameap-nodefs", "download")
+export declare function host_nodefs_download(ptr: u32, size: u32): u64;
+
 @external("gameap-nodefs", "get_file_info")
 export declare function host_nodefs_get_file_info(ptr: u32, size: u32): u64;
 

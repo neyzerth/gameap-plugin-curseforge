@@ -8,7 +8,7 @@ import { ServerCtx } from "./ctx";
 import { pathParam, parseBodyObj } from "../http/request";
 import { ApiError, errorResponse, jsonResponse } from "../http/response";
 import { JsonWriter } from "../json/writer";
-import { loadInstalled, saveInstalled, findByProject } from "../store/installed_repo";
+import { loadInstalled, addOrReplace, findByProject } from "../store/installed_repo";
 import { targetPaths, fileExists } from "../core/installer";
 import { isValidProjectRef } from "../core/paths";
 import { moveFile, remove } from "../host/nodefs";
@@ -72,7 +72,7 @@ export function handleToggle(req: HTTPRequest, params: Map<string, string>): HTT
   if (entry.enabled != desired) {
     entry.enabled = desired;
     entry.updatedAt = Clock.unixSeconds();
-    if (!saveInstalled(ctx.serverId, installed)) {
+    if (!addOrReplace(ctx.serverId, entry)) {
       // Compensate the rename so disk and record stay consistent.
       if (changed) {
         if (desired) {

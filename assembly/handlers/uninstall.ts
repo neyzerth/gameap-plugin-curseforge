@@ -32,15 +32,20 @@ export function handleUninstall(req: HTTPRequest, params: Map<string, string>): 
   const paths = targetPaths(ctx, entry.folder, entry.filename);
   const removed = removeVariants(ctx, paths, entry.filename);
 
+  // Reload the latest list right before the transform so a concurrent install/toggle
+  // that ran while this request was downloading is not overwritten. Match the target
+  // by projectId (its index may have shifted in the fresh list).
+  const latest = loadInstalled(ctx.serverId);
+
   // Drop this project from the dependency lists of remaining entries and collect
   // those that become orphaned (installed only as a dependency of this project).
   const orphaned = new Array<string>();
   const remaining = new Array<InstalledMod>();
-  for (let i = 0; i < installed.length; i++) {
-    if (i == idx) {
+  for (let i = 0; i < latest.length; i++) {
+    const m = latest[i];
+    if (m.projectId == entry.projectId) {
       continue;
     }
-    const m = installed[i];
     if (m.installedAsDependency) {
       const nextDeps = new Array<string>();
       for (let j = 0; j < m.dependencyOf.length; j++) {

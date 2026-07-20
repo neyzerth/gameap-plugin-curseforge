@@ -20,7 +20,7 @@
 
             <n-card v-else-if="isVanilla" size="small">
                 <div class="py-10 text-center max-w-lg mx-auto">
-                    <i class="fa-solid fa-cube fa-2x text-stone-300 dark:text-stone-600"></i>
+                    <GIcon name="puzzle-piece" size="xl" class="text-stone-300 dark:text-stone-600" />
                     <div class="mt-3 font-medium text-stone-700 dark:text-stone-200">
                         {{ trans('vanilla_title') }}
                     </div>
@@ -125,7 +125,7 @@ import InstalledList from "./InstalledList.vue";
 import VersionsModal from "./VersionsModal.vue";
 import DepsConfirmModal from "./DepsConfirmModal.vue";
 import ProjectDetailsModal from "./ProjectDetailsModal.vue";
-import { getState, getServerDetails, uninstall, apiErrorMessage, type InstallBody } from "../api/plugin";
+import { getState, getServerDetails, getInstalled, uninstall, apiErrorMessage, type InstallBody } from "../api/plugin";
 import type { ServerTabProps, StateResponse, ModrinthHit, InstalledMod } from "../types";
 
 interface DetailsCtx {
@@ -158,7 +158,15 @@ const loading = ref(false);
 const loadError = ref<string | null>(null);
 const activeTab = ref("catalog");
 const installedRef = ref<InstanceType<typeof InstalledList> | null>(null);
-const installedIds = ref<string[]>([]);
+// Installed mods tracked with their version ids so the catalogue can mark installed
+// projects AND surface which version is installed (in details and the versions modal).
+const installedMods = ref<Array<{ project_id: string; version_id: string }>>([]);
+const installedIds = computed(() => installedMods.value.map((m) => m.project_id));
+
+function installedVersionOf(projectId: string): string {
+    const m = installedMods.value.find((x) => x.project_id === projectId);
+    return m ? m.version_id : "";
+}
 
 const versionsOpen = ref(false);
 const versionsProject = ref("");
@@ -232,18 +240,35 @@ async function loadState(): Promise<void> {
     }
 }
 
+// Fetch the installed project ids at the tab level so the catalogue shows "Installed"
+// markers immediately — without waiting for the Installed pane to be opened (naive-ui
+// only mounts that pane, and thus its refresh, when it becomes active). Safe to call
+// whenever a supported loader is known; failures are non-fatal for the catalogue.
+async function loadInstalledIds(): Promise<void> {
+    if (!state.value || state.value.loader === null || !state.value.loader.supported) {
+        installedMods.value = [];
+        return;
+    }
+    try {
+        const res = await getInstalled(props.pluginId, props.serverId, loaderValue.value);
+        installedMods.value = (res.mods || []).map((m) => ({ project_id: m.project_id, version_id: m.version_id }));
+    } catch (_error) {
+        // The catalogue still works without installed markers; ignore load errors.
+    }
+}
+
 // Re-read the server settings and reload everything (used by the refresh controls).
 async function redetect(): Promise<void> {
     await detect();
     await loadState();
-    if (installedRef.value) {
-        installedRef.value.refresh();
-    }
+    await refreshInstalled();
 }
 
 function onOpenVersions(projectId: string, installedVersionId: string, name: string): void {
     versionsProject.value = projectId;
-    versionsInstalledId.value = installedVersionId || "";
+    // Resolve the installed version from the tracked set when the caller could not
+    // supply it (e.g. the catalogue's versions button knows only the project id).
+    versionsInstalledId.value = installedVersionId || installedVersionOf(projectId);
     versionsName.value = name || "";
     versionsOpen.value = true;
 }
@@ -257,7 +282,7 @@ function onOpenDetailsFromCatalog(hit: ModrinthHit): void {
         projectType: hit.project_type || "",
         slug: hit.slug || "",
         installed: installedIds.value.indexOf(hit.project_id) >= 0,
-        installedVersionId: "",
+        installedVersionId: installedVersionOf(hit.project_id),
     };
     detailsOpen.value = true;
 }
@@ -331,19 +356,29 @@ function onInstalled(): void {
     refreshAll();
 }
 
-function onInstalledUpdated(ids: string[]): void {
-    installedIds.value = ids;
+function onInstalledUpdated(mods: InstalledMod[]): void {
+    installedMods.value = mods.map((m) => ({ project_id: m.project_id, version_id: m.version_id }));
+}
+
+// Refresh the installed set from whichever source is live: the Installed pane when it
+// is mounted (its refresh emits "updated"), otherwise a direct tab-level fetch so the
+// catalogue markers update even while the Installed pane has never been opened.
+async function refreshInstalled(): Promise<void> {
+    if (installedRef.value) {
+        await installedRef.value.refresh();
+    } else {
+        await loadInstalledIds();
+    }
 }
 
 function refreshAll(): void {
-    loadState();
-    if (installedRef.value) {
-        installedRef.value.refresh();
-    }
+    void loadState();
+    void refreshInstalled();
 }
 
 onMounted(async () => {
     await detect();
     await loadState();
+    await loadInstalledIds();
 });
 </script>

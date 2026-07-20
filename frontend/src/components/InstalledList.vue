@@ -34,7 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: "open-versions", projectId: string, installedVersionId: string, name: string): void;
     (e: "open-details", mod: InstalledMod): void;
-    (e: "updated", ids: string[]): void;
+    (e: "updated", mods: InstalledMod[]): void;
 }>();
 
 const { trans } = usePluginTrans();
@@ -189,7 +189,7 @@ async function refresh(): Promise<void> {
         const res = await getInstalled(props.pluginId, props.serverId, props.loader);
         mods.value = res.mods || [];
         unmanaged.value = res.unmanaged || [];
-        emit("updated", mods.value.map((m) => m.project_id));
+        emit("updated", mods.value);
         void checkUpdates();
     } catch (error) {
         toast("error", apiErrorMessage(error, trans("load_failed")));

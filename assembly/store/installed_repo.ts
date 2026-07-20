@@ -161,3 +161,33 @@ export function findByProject(mods: InstalledMod[], projectId: string): i32 {
   }
   return -1;
 }
+
+// Add or replace a record by projectId, reloading the current list immediately
+// before writing so a concurrent install/update does not clobber records added by
+// another in-flight request. The host KV has no compare-and-set, so this reduces —
+// not eliminates — the write window; it removes the "snapshot taken at handler
+// start" overwrite that loses records when several installs run at once.
+export function addOrReplace(serverId: u64, entry: InstalledMod): bool {
+  const latest = loadInstalled(serverId);
+  const out = new Array<InstalledMod>();
+  for (let i = 0; i < latest.length; i++) {
+    if (latest[i].projectId != entry.projectId) {
+      out.push(latest[i]);
+    }
+  }
+  out.push(entry);
+  return saveInstalled(serverId, out);
+}
+
+// Remove a record by projectId, reloading the current list right before writing so
+// the removal does not drop records another request added concurrently.
+export function removeByProject(serverId: u64, projectId: string): bool {
+  const latest = loadInstalled(serverId);
+  const out = new Array<InstalledMod>();
+  for (let i = 0; i < latest.length; i++) {
+    if (latest[i].projectId != projectId) {
+      out.push(latest[i]);
+    }
+  }
+  return saveInstalled(serverId, out);
+}

@@ -81,6 +81,8 @@ export class HostMock {
         return this.remove(reqBytes);
       case "gameap-nodefs.get_file_info":
         return this.getFileInfo(reqBytes);
+      case "gameap-nodefs.download":
+        return this.download(reqBytes);
       default:
         throw new Error(`unmocked host call ${module}.${fn}`);
     }
@@ -219,5 +221,12 @@ export class HostMock {
       file: { name: req.path, size: BigInt(f.content.length), type: f.type },
       found: true,
     });
+  }
+  download(bytes) {
+    const req = dec(S.sdkNodefs.DownloadRequestSchema, bytes);
+    this.record("gameap-nodefs", "download", req);
+    const f = this.files.get(`${req.nodeId}:${req.path}`);
+    if (!f) return enc(S.sdkNodefs.DownloadResponseSchema, { error: "file not found" });
+    return enc(S.sdkNodefs.DownloadResponseSchema, { content: f.content });
   }
 }

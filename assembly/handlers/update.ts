@@ -11,7 +11,7 @@ import { ApiError, errorResponse, jsonResponse } from "../http/response";
 import { JsonWriter } from "../json/writer";
 import { parseModRequest } from "./common";
 import { resolveTargetVersion } from "./resolve";
-import { InstalledMod, loadInstalled, saveInstalled, findByProject } from "../store/installed_repo";
+import { InstalledMod, loadInstalled, addOrReplace, findByProject } from "../store/installed_repo";
 import { downloadVerified, MAX_FILE_SIZE } from "../core/download";
 import { targetPaths, ensureFolder, placeFile, removeVariants } from "../core/installer";
 import { sanitizeFileName, joinPath, TMP_SUFFIX } from "../core/paths";
@@ -103,7 +103,7 @@ export function handleUpdate(req: HTTPRequest, params: Map<string, string>): HTT
   entry.gameVersion = mr.gameVersion.length != 0 ? mr.gameVersion : entry.gameVersion;
   entry.updatedAt = Clock.unixSeconds();
 
-  if (!saveInstalled(ctx.serverId, installed)) {
+  if (!addOrReplace(ctx.serverId, entry)) {
     return errorResponse(new ApiError(500, "STORAGE_WRITE_FAILED", "file updated but the record could not be persisted"));
   }
 

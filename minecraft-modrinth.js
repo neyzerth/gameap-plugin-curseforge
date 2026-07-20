@@ -78,6 +78,12 @@ export async function instantiate(module, imports = {}) {
         size = size >>> 0;
         return __module4.read_dir(ptr, size) || 0n;
       },
+      download(ptr, size) {
+        // assembly/host/imports/host_nodefs_download(u32, u32) => u64
+        ptr = ptr >>> 0;
+        size = size >>> 0;
+        return __module4.download(ptr, size) || 0n;
+      },
       mk_dir(ptr, size) {
         // assembly/host/imports/host_nodefs_mk_dir(u32, u32) => u64
         ptr = ptr >>> 0;

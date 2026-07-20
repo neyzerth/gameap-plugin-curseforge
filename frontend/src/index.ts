@@ -19,7 +19,7 @@ export const minecraftModrinthPlugin: PluginDefinition = {
         component: ModrinthTab,
         order: 100,
         label: "@:tab_label",
-        icon: "fas fa-cubes",
+        icon: "puzzle-piece",
         name: "modrinth",
         checkPermission: {
           type: "hasServerPermissions",

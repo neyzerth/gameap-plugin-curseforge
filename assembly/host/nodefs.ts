@@ -10,6 +10,8 @@ import { RemoveRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk
 import { RemoveResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/RemoveResponse";
 import { GetFileInfoRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/GetFileInfoRequest";
 import { GetFileInfoResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/GetFileInfoResponse";
+import { DownloadRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/DownloadRequest";
+import { DownloadResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/DownloadResponse";
 import {
   host_nodefs_read_dir,
   host_nodefs_mk_dir,
@@ -17,6 +19,7 @@ import {
   host_nodefs_upload,
   host_nodefs_remove,
   host_nodefs_get_file_info,
+  host_nodefs_download,
 } from "./imports";
 import { encodeReq, decodeResp } from "./call";
 
@@ -71,5 +74,17 @@ export function getFileInfo(nodeId: u64, path: string): GetFileInfoResponse | nu
   return decodeResp<GetFileInfoResponse>(
     host_nodefs_get_file_info(<u32>bytes.dataStart, <u32>bytes.length),
     GetFileInfoResponse.decode
+  );
+}
+
+// Read a file's full contents from the node. The host caps the returned body the
+// same way it caps HTTP fetches, so callers must guard by size before requesting a
+// large file (there is no ranged variant of this call).
+export function download(nodeId: u64, path: string): DownloadResponse | null {
+  const req = new DownloadRequest(nodeId, path);
+  const bytes = encodeReq<DownloadRequest>(req, DownloadRequest.encode);
+  return decodeResp<DownloadResponse>(
+    host_nodefs_download(<u32>bytes.dataStart, <u32>bytes.length),
+    DownloadResponse.decode
   );
 }

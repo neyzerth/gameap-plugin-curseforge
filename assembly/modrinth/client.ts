@@ -86,6 +86,12 @@ export function versionUrl(versionId: string): string {
   return BASE + "/version/" + encodeComponent(versionId);
 }
 
+// Reverse lookup: the version that published a file with this sha1 hash. Used to
+// identify jars sitting in the mods folder that have no local install record.
+export function versionFileUrl(sha1: string): string {
+  return BASE + "/version_file/" + encodeComponent(sha1) + "?algorithm=sha1";
+}
+
 export function projectVersionsUrl(project: string, spec: LoaderSpec, gameVersion: string): string {
   let url = BASE + "/project/" + encodeComponent(project) + "/version";
   url += "?loaders=" + encodeComponent(jsonStringArray(spec.facetLoaders));
@@ -154,6 +160,16 @@ export function searchUrl(
 
 export function getVersion(versionId: string): ModrinthVersion | null {
   const r = cachedGet(versionUrl(versionId), 1800);
+  if (!r.ok()) {
+    return null;
+  }
+  return parseVersionBytes(r.body);
+}
+
+// Identify a jar by its sha1. Returns the owning version, or null when the hash is
+// unknown to Modrinth (404) or the request fails.
+export function getVersionByHash(sha1: string): ModrinthVersion | null {
+  const r = cachedGet(versionFileUrl(sha1), 1800);
   if (!r.ok()) {
     return null;
   }

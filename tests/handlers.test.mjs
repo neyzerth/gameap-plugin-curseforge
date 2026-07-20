@@ -296,3 +296,109 @@ describe("chunked download", () => {
     expect(mock.callsFor("gameap-nodefs", "upload").length).toBe(0);
   });
 });
+
+describe("unmanaged adoption by hash", () => {
+  const adopt = versionFixture("VSOD", "SODIUM01", "sodium-fabric-0.5.jar", 1500, ["fabric"], ["1.20.1"]);
+  const adoptHash = sha1(adopt.content);
+
+  // A managed record already present, so adoption must preserve it (reload-merge).
+  function seedKeeper(mock) {
+    mock.putFile(2, "/srv/servers/mc/mods/keeper.jar", new Uint8Array([9, 9, 9]));
+    mock.storage.set(
+      "server:5:installed",
+      jsonBytes([
+        {
+          project_id: "KEEPME01",
+          filename: "keeper.jar",
+          folder: "mods",
+          name: "Keeper",
+          version_id: "VKEEP",
+          version_number: "1.0",
+          loader: "fabric",
+          game_version: "1.20.1",
+          size: 3,
+          enabled: true,
+        },
+      ])
+    );
+  }
+
+  it("identifies an unmanaged jar and adopts it, keeping existing records", async () => {
+    const mock = mcMock();
+    seedKeeper(mock);
+    mock.putFile(2, "/srv/servers/mc/mods/sodium-fabric-0.5.jar", adopt.content);
+    mock.fetchHandler = fetchRouter({
+      [`${BASE}/version_file/${adoptHash}`]: { body: jsonBytes(adopt.json) },
+      [`${BASE}/projects`]: {
+        body: jsonBytes([
+          { id: "SODIUM01", slug: "sodium", title: "Sodium", icon_url: "https://cdn.modrinth.com/x.png", project_type: "mod" },
+        ]),
+      },
+    });
+    const p = await loadPlugin(mock);
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.status).toBe(200);
+    expect(list.json.unmanaged).toHaveLength(0);
+
+    const sodium = list.json.mods.find((m) => m.project_id === "SODIUM01");
+    expect(sodium).toBeTruthy();
+    expect(sodium.name).toBe("Sodium");
+    expect(sodium.filename).toBe("sodium-fabric-0.5.jar");
+    expect(sodium.enabled).toBe(true);
+    expect(sodium.missing).toBe(false);
+
+    // The pre-existing managed record survives the adoption write.
+    const kv = JSON.parse(new TextDecoder().decode(mock.storage.get("server:5:installed")));
+    const ids = kv.map((r) => r.project_id).sort();
+    expect(ids).toEqual(["KEEPME01", "SODIUM01"]);
+    const rec = kv.find((r) => r.project_id === "SODIUM01");
+    expect(rec.sha1).toBe(adoptHash);
+    expect(rec.version_id).toBe("VSOD");
+  });
+
+  it("adopts a disabled jar with enabled=false, recording the enabled name", async () => {
+    const mock = mcMock();
+    mock.putFile(2, "/srv/servers/mc/mods/sodium-fabric-0.5.jar.disabled", adopt.content);
+    mock.fetchHandler = fetchRouter({
+      [`${BASE}/version_file/${adoptHash}`]: { body: jsonBytes(adopt.json) },
+      [`${BASE}/projects`]: { body: jsonBytes([{ id: "SODIUM01", title: "Sodium", project_type: "mod" }]) },
+    });
+    const p = await loadPlugin(mock);
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    const sodium = list.json.mods.find((m) => m.project_id === "SODIUM01");
+    expect(sodium.enabled).toBe(false);
+    expect(sodium.missing).toBe(false);
+    expect(sodium.filename).toBe("sodium-fabric-0.5.jar");
+    expect(list.json.unmanaged).toHaveLength(0);
+  });
+
+  it("leaves an unrecognised jar unmanaged and negative-caches it", async () => {
+    const mock = mcMock();
+    mock.putFile(2, "/srv/servers/mc/mods/mystery.jar", new Uint8Array([1, 2, 3, 4]));
+    mock.fetchHandler = fetchRouter({}); // every lookup 404s
+    const p = await loadPlugin(mock);
+
+    const first = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(first.json.unmanaged.map((u) => u.filename)).toContain("mystery.jar");
+    const afterFirst = mock.callsFor("gameap-nodefs", "download").length;
+    expect(afterFirst).toBe(1);
+
+    const second = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(second.json.unmanaged.map((u) => u.filename)).toContain("mystery.jar");
+    // The negative cache means the file is not re-downloaded on the next load.
+    expect(mock.callsFor("gameap-nodefs", "download").length).toBe(afterFirst);
+  });
+
+  it("does not read jars larger than the identify cap", async () => {
+    const mock = mcMock();
+    mock.putFile(2, "/srv/servers/mc/mods/huge.jar", new Uint8Array(10 * 1024 * 1024 + 1));
+    mock.fetchHandler = fetchRouter({});
+    const p = await loadPlugin(mock);
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.json.unmanaged.map((u) => u.filename)).toContain("huge.jar");
+    expect(mock.callsFor("gameap-nodefs", "download").length).toBe(0);
+  });
+});
