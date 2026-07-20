@@ -121,7 +121,15 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
   const limit = clampInt(queryFirst(req, "limit"), 20, 1, 50);
   const index = normalizeIndex(queryFirst(req, "index"));
 
-  const r = cachedGet(searchUrl(q, spec, gameVersion, offset, limit, index), CATALOGUE_TTL);
+  const rawCats = queryAll(req, "categories");
+  const categories = new Array<string>();
+  for (let i = 0; i < rawCats.length && categories.length < 25; i++) {
+    if (isValidProjectRef(rawCats[i])) {
+      categories.push(rawCats[i]);
+    }
+  }
+
+  const r = cachedGet(searchUrl(q, spec, gameVersion, offset, limit, index, categories), CATALOGUE_TTL);
   const err = mapUpstream(r, "PROJECT_NOT_FOUND");
   if (err !== null) {
     ErrBox.set(err.status, err.code, err.message);
@@ -202,6 +210,10 @@ export function handleTagGameVersions(req: HTTPRequest, params: Map<string, stri
 
 export function handleTagLoaders(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   return tagResponse(req, params, "loader");
+}
+
+export function handleTagCategories(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
+  return tagResponse(req, params, "category");
 }
 
 // Fetch a Modrinth icon through the panel, caching the bytes host-side (a day) and

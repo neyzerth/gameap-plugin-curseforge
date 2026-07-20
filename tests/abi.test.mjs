@@ -19,7 +19,7 @@ describe("ABI surface", () => {
   it("declares admin-only authenticated routes, except the public icon proxy", async () => {
     const p = await loadPlugin();
     const routes = p.getHttpRoutes().routes;
-    expect(routes.length).toBe(13);
+    expect(routes.length).toBe(14);
     const iconPath = "/servers/{id}/modrinth/icon";
     for (const r of routes) {
       if (r.path === iconPath) {

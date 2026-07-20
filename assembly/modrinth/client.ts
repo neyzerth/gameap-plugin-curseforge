@@ -103,14 +103,17 @@ export function tagUrl(tag: string): string {
   return BASE + "/tag/" + tag;
 }
 
-// Search URL with facets: project_type AND loader-group(OR) AND version.
+// Search URL with facets: project_type AND loader-group(OR) AND version AND
+// content-category-group(OR). The category group is kept separate from the loader
+// group even though both use Modrinth's `categories:` facet namespace.
 export function searchUrl(
   query: string,
   spec: LoaderSpec,
   gameVersion: string,
   offset: i32,
   limit: i32,
-  index: string
+  index: string,
+  categories: string[]
 ): string {
   let facets = "[[\"project_type:" + spec.projectType + "\"]";
   if (spec.facetLoaders.length > 0) {
@@ -125,6 +128,16 @@ export function searchUrl(
   }
   if (gameVersion.length != 0) {
     facets += ",[\"versions:" + gameVersion + "\"]";
+  }
+  if (categories.length > 0) {
+    facets += ",[";
+    for (let i = 0; i < categories.length; i++) {
+      if (i > 0) {
+        facets += ",";
+      }
+      facets += "\"categories:" + categories[i] + "\"";
+    }
+    facets += "]";
   }
   facets += "]";
 

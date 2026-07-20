@@ -124,6 +124,44 @@ describe("search proxy", () => {
     const res = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "bogus" } });
     expect(res.status).toBe(400);
   });
+
+  it("adds selected categories as a separate OR facet group and drops unsafe slugs", async () => {
+    const mock = mcMock();
+    let seenUrl = "";
+    mock.fetchHandler = (req) => {
+      seenUrl = decodeURIComponent(req.url);
+      return { statusCode: 200, body: jsonBytes({ hits: [], total_hits: 0 }) };
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      path: "/servers/5/modrinth/search",
+      pathParams: { id: "5" },
+      query: { loader: "fabric", categories: ["adventure", "magic", 'foo"bar', "a]b"] },
+    });
+    expect(res.status).toBe(200);
+    // Content categories form their own OR-group, kept separate from the loader group.
+    expect(seenUrl).toContain('["categories:adventure","categories:magic"]');
+    expect(seenUrl).toContain('["categories:fabric"]');
+    expect(seenUrl).toContain('["project_type:mod"]');
+    // Unsafe slugs that would break the facet JSON are rejected, not embedded.
+    expect(seenUrl).not.toContain("foo");
+    expect(seenUrl).not.toContain("a]b");
+  });
+
+  it("proxies the categories tag endpoint", async () => {
+    const mock = mcMock();
+    const payload = jsonBytes([{ icon: "", name: "adventure", project_type: "mod", header: "categories" }]);
+    let seenUrl = "";
+    mock.fetchHandler = (req) => {
+      seenUrl = req.url;
+      return { statusCode: 200, body: payload };
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({ path: "/servers/5/modrinth/tags/categories", pathParams: { id: "5" } });
+    expect(res.status).toBe(200);
+    expect(seenUrl).toContain("/tag/category");
+    expect(res.json[0].name).toBe("adventure");
+  });
 });
 
 describe("install / toggle / reconcile / uninstall", () => {

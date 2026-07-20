@@ -14,6 +14,7 @@ import {
   handleVersions,
   handleTagGameVersions,
   handleTagLoaders,
+  handleTagCategories,
   handleIcon,
 } from "./handlers/proxy";
 import { handleInstalled } from "./handlers/installed";
@@ -31,6 +32,7 @@ export const enum RouteId {
   Versions,
   TagGameVersions,
   TagLoaders,
+  TagCategories,
   Installed,
   PreviewInstall,
   Install,
@@ -75,6 +77,7 @@ const ROUTES: RouteDef[] = [
   new RouteDef(RouteId.Icon, "GET", "/servers/{id}/modrinth/icon", "Proxy and cache a Modrinth icon image", false, false),
   new RouteDef(RouteId.TagGameVersions, "GET", "/servers/{id}/modrinth/tags/game-versions", "Minecraft versions"),
   new RouteDef(RouteId.TagLoaders, "GET", "/servers/{id}/modrinth/tags/loaders", "Modrinth loaders"),
+  new RouteDef(RouteId.TagCategories, "GET", "/servers/{id}/modrinth/tags/categories", "Modrinth categories"),
   new RouteDef(RouteId.Versions, "GET", "/servers/{id}/modrinth/projects/{project}/versions", "Compatible versions of a project"),
   new RouteDef(RouteId.Installed, "GET", "/servers/{id}/mods", "Installed mods reconciled with disk"),
   new RouteDef(RouteId.PreviewInstall, "POST", "/servers/{id}/mods/preview-install", "Resolve dependencies before install"),
@@ -166,6 +169,8 @@ function invoke(id: i32, req: HTTPRequest, params: Map<string, string>): HTTPRes
       return handleTagGameVersions(req, params);
     case RouteId.TagLoaders:
       return handleTagLoaders(req, params);
+    case RouteId.TagCategories:
+      return handleTagCategories(req, params);
     case RouteId.Installed:
       return handleInstalled(req, params);
     case RouteId.PreviewInstall:

@@ -56,6 +56,13 @@ export interface SearchResponse {
   limit: number;
 }
 
+export interface ModrinthCategory {
+  icon: string;
+  name: string;
+  project_type: string;
+  header: string;
+}
+
 export interface ModrinthGalleryImage {
   url: string;
   featured?: boolean;

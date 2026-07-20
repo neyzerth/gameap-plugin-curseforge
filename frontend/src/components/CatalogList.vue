@@ -13,6 +13,18 @@
                 </template>
             </n-input>
             <n-select v-model:value="sortIndex" :options="sortOptions" class="w-44" @update:value="reload" />
+            <n-select
+                v-if="categoryOptions.length"
+                v-model:value="selectedCategories"
+                :options="categoryOptions"
+                multiple
+                filterable
+                clearable
+                max-tag-count="responsive"
+                :placeholder="trans('filter_categories')"
+                class="w-64 max-w-full"
+                @update:value="onCategoryChange"
+            />
         </div>
 
         <GDataTable :columns="columns" :data="hits" :loading="loading" :pagination="false" :scroll-x="820">
@@ -34,8 +46,8 @@
 import { h, ref, computed, resolveComponent, onMounted } from "vue";
 import { NInput, NSelect, NPagination } from "naive-ui";
 import { usePluginTrans } from "@gameap/plugin-sdk";
-import { search, iconProxyUrl, apiErrorMessage } from "../api/plugin";
-import { formatNumber, timeAgo } from "../lib/format";
+import { search, getCategories, iconProxyUrl, apiErrorMessage } from "../api/plugin";
+import { formatNumber, timeAgo, categoryLabel } from "../lib/format";
 import type { ModrinthHit } from "../types";
 
 const props = defineProps<{
@@ -66,6 +78,8 @@ const page = ref(1);
 const loading = ref(false);
 const hits = ref<ModrinthHit[]>([]);
 const totalHits = ref(0);
+const selectedCategories = ref<string[]>([]);
+const categoryOptions = ref<{ label: string; value: string }[]>([]);
 let debounce = 0;
 
 const sortOptions = computed(() => [
@@ -184,6 +198,11 @@ function onSearchInput(): void {
     }, 400);
 }
 
+function onCategoryChange(): void {
+    page.value = 1;
+    reload();
+}
+
 async function reload(): Promise<void> {
     loading.value = true;
     try {
@@ -194,6 +213,7 @@ async function reload(): Promise<void> {
             offset: (page.value - 1) * LIMIT,
             limit: LIMIT,
             index: sortIndex.value,
+            categories: selectedCategories.value.length ? selectedCategories.value : undefined,
         });
         hits.value = res.hits || [];
         totalHits.value = res.total_hits || 0;
@@ -208,5 +228,20 @@ async function reload(): Promise<void> {
     }
 }
 
-onMounted(reload);
+async function loadCategories(): Promise<void> {
+    try {
+        const cats = await getCategories(props.pluginId, props.serverId);
+        categoryOptions.value = cats
+            .filter((c) => c.header === "categories" && c.project_type === "mod")
+            .map((c) => ({ value: c.name, label: categoryLabel(c.name, trans) }))
+            .sort((a, b) => a.label.localeCompare(b.label));
+    } catch {
+        // The catalogue still works without the category filter; ignore load errors.
+    }
+}
+
+onMounted(() => {
+    void loadCategories();
+    void reload();
+});
 </script>

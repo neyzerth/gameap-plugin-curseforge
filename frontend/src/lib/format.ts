@@ -39,6 +39,27 @@ export function formatDate(input: string | number | undefined | null): string {
   return new Date(ms).toLocaleDateString();
 }
 
+// Modrinth content-category slugs (project_type=mod, header=categories). This taxonomy is
+// shared by plugins too, so the same set applies to both mod and plugin servers. Slugs here
+// have localized labels (cat_<slug>); any other slug falls back to a prettified form.
+export const KNOWN_CATEGORIES = [
+  "adventure", "cursed", "decoration", "economy", "equipment", "food", "game-mechanics",
+  "library", "magic", "management", "minigame", "mobs", "optimization", "social", "storage",
+  "technology", "transportation", "utility", "worldgen",
+];
+
+// "game-mechanics" -> "Game Mechanics". Fallback label for categories without a translation.
+export function prettifyCategory(slug: string): string {
+  return slug
+    .split("-")
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}
+
+export function categoryLabel(slug: string, trans: (key: string) => string): string {
+  return KNOWN_CATEGORIES.indexOf(slug) >= 0 ? trans("cat_" + slug) : prettifyCategory(slug);
+}
+
 const REL = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 const DIVISIONS: Array<{ amount: number; unit: Intl.RelativeTimeFormatUnit }> = [
   { amount: 60, unit: "seconds" },

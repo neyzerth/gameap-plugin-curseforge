@@ -43,7 +43,7 @@
                             :key="cat"
                             class="px-2 py-0.5 text-xs font-medium rounded-full bg-stone-100 text-stone-700 dark:bg-stone-700 dark:text-stone-300"
                         >
-                            {{ cat }}
+                            {{ categoryLabel(cat, trans) }}
                         </span>
                     </div>
                 </div>
@@ -137,7 +137,7 @@ import { ref, computed, watch } from "vue";
 import { NSpin } from "naive-ui";
 import { usePluginTrans } from "@gameap/plugin-sdk";
 import { getProject, iconProxyUrl, apiErrorMessage } from "../api/plugin";
-import { formatNumber, formatDate } from "../lib/format";
+import { formatNumber, formatDate, categoryLabel } from "../lib/format";
 import type { ModrinthProject, ModrinthGalleryImage } from "../types";
 
 const props = defineProps<{

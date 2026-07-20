@@ -6,6 +6,7 @@ import axios from "axios";
 import type {
   StateResponse,
   SearchResponse,
+  ModrinthCategory,
   ModrinthVersion,
   ModrinthProject,
   InstalledResponse,
@@ -38,6 +39,7 @@ export interface SearchParams {
   offset?: number;
   limit?: number;
   index?: string;
+  categories?: string[];
 }
 
 export async function getState(pluginId: string, serverId: number, loader: string, gameVersion: string): Promise<StateResponse> {
@@ -48,8 +50,16 @@ export async function getState(pluginId: string, serverId: number, loader: strin
 }
 
 export async function search(pluginId: string, serverId: number, params: SearchParams): Promise<SearchResponse> {
-  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/search`, { params });
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/search`, {
+    params,
+    paramsSerializer: { indexes: null },
+  });
   return res.data as SearchResponse;
+}
+
+export async function getCategories(pluginId: string, serverId: number): Promise<ModrinthCategory[]> {
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/tags/categories`);
+  return res.data as ModrinthCategory[];
 }
 
 export async function getVersions(pluginId: string, serverId: number, project: string, loader: string, gameVersion: string): Promise<ModrinthVersion[]> {
