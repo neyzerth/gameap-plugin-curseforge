@@ -4,7 +4,7 @@ import ModrinthTab from "./components/ModrinthTab.vue";
 import { translations } from "./translations";
 
 export const minecraftModrinthPlugin: PluginDefinition = {
-  id: "mp3qcmhqpycoy",
+  id: "dshdabjp2l73a",
   name: "Minecraft Modrinth",
   version: "0.1.0",
   apiVersion: "1.0",
@@ -23,7 +23,7 @@ export const minecraftModrinthPlugin: PluginDefinition = {
         name: "modrinth",
         checkPermission: {
           type: "hasServerPermissions",
-          permissions: ["plugin:mp3qcmhqpycoy:manage"],
+          permissions: ["plugin:dshdabjp2l73a:manage"],
         },
         checkGame: {
           engines: ["Minecraft"],

@@ -1,7 +1,9 @@
 # Minecraft Modrinth — GameAP plugin
 
+English | [Русский](README.ru.md)
+
 Browse, install, update and manage Minecraft mods and plugins from
-[Modrinth](https://modrinth.com) directly from the GameAP panel. The plugin adds a
+[Modrinth](https://modrinth.com) directly from the GameAP. The plugin adds a
 **Modrinth** tab to the game server page for Minecraft servers.
 
 The backend is a single `wasm32-wasip1` module written in AssemblyScript; the frontend
@@ -11,7 +13,10 @@ is a Vue 3 bundle embedded inside that module. The whole plugin ships as one sig
 ## Features
 
 - **Catalogue search** across Modrinth, filtered to the server's mod loader and
-  Minecraft version, with pagination and sort (relevance / downloads / newest / updated).
+  Minecraft version, with an optional content-category filter, pagination and sort
+  (relevance / downloads / followers / updated).
+- **Project details** — a project page with description, categories, license, author,
+  download and follower counts, and an image gallery, linking out to Modrinth.
 - **Install** the latest or a specific version, with the version list showing changelog
   and declared dependencies.
 - **Dependencies** — required dependencies are resolved and, after a confirmation that
@@ -20,10 +25,12 @@ is a Vue 3 bundle embedded inside that module. The whole plugin ships as one sig
 - **Enable / disable** a mod without deleting it (`name.jar` ↔ `name.jar.disabled`).
 - **Uninstall**, with orphaned-dependency reporting.
 - **Reconciliation** — the installed list is cross-checked against the real files on the
-  server, flagging missing files and listing unmanaged jars.
+  server, flagging missing files and listing unmanaged jars. Unmanaged jars are identified
+  against Modrinth by content hash and, when recognised, adopted into the managed list — so
+  mods installed out-of-band still show up as managed.
 
 The tab is shown only for Minecraft servers (via the slot's `checkGame`) and requires the
-`plugin:mp3qcmhqpycoy:manage` server ability.
+`plugin:dshdabjp2l73a:manage` server ability.
 
 ## How the loader and version are detected
 
@@ -49,21 +56,10 @@ chosen by the backend from this table, never taken from the request.
 
 ## Requirements
 
-- A GameAP panel with WASM plugin support.
-- The server's game engine must be `Minecraft`.
-- Outbound HTTP from plugins is allow-listed by the panel. Add Modrinth's hosts to
-  `PLUGIN_HTTP_ALLOWED_HOSTS` (the panel's plugin HTTP policy):
-
-  ```
-  api.modrinth.com
-  cdn.modrinth.com
-  ```
-
-  Plugin HTTP must allow `https` (the default).
-
-Mod files larger than **64 MB** are rejected with a clear message (download them via the
-file manager instead). Files above the panel's 10 MB per-fetch cap are pulled with HTTP
-Range requests and verified by size and sha1.
+Mod files larger than **64 MB** are rejected with a clear message (upload them via the
+file manager instead). Every download is verified against the size and sha1 Modrinth
+publishes; because the host caps each fetch at 10 MB, files larger than 8 MB are pulled in
+8 MB chunks with HTTP Range requests and reassembled.
 
 ## Installation
 

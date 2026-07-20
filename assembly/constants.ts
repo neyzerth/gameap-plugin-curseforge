@@ -1,8 +1,8 @@
 import { PLUGIN_VERSION } from "./generated/version";
 
 // Round-trip-stable through the panel's CompactPluginID/ParsePluginID base32
-// normalization, so /api/plugins/mp3qcmhqpycoy/... routes resolve literally.
-export const PLUGIN_ID: string = "mp3qcmhqpycoy";
+// normalization, so /api/plugins/dshdabjp2l73a/... routes resolve literally.
+export const PLUGIN_ID: string = "dshdabjp2l73a";
 export const PLUGIN_NAME: string = "Minecraft Modrinth";
 export const PLUGIN_AUTHOR: string = "GameAP";
 export const PLUGIN_DESCRIPTION: string =
