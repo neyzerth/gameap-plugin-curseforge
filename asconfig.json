@@ -1,0 +1,28 @@
+{
+  "targets": {
+    "debug": {
+      "outFile": "build/minecraft-modrinth.debug.wasm",
+      "textFile": "build/minecraft-modrinth.debug.wat",
+      "sourceMap": true,
+      "debug": true
+    },
+    "release": {
+      "outFile": "minecraft-modrinth.wasm",
+      "textFile": "build/minecraft-modrinth.wat",
+      "sourceMap": false,
+      "optimizeLevel": 3,
+      "shrinkLevel": 1,
+      "converge": true,
+      "noAssert": false
+    },
+    "check": {
+      "noEmit": true
+    }
+  },
+  "options": {
+    "runtime": "incremental",
+    "exportRuntime": false,
+    "bindings": "raw",
+    "disableWarning": [235]
+  }
+}

@@ -1,0 +1,212 @@
+<template>
+    <div>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+            <n-input
+                v-model:value="query"
+                :placeholder="trans('search_placeholder')"
+                clearable
+                class="w-64 max-w-full"
+                @update:value="onSearchInput"
+            >
+                <template #prefix>
+                    <GIcon name="search" size="sm" class="text-stone-400" />
+                </template>
+            </n-input>
+            <n-select v-model:value="sortIndex" :options="sortOptions" class="w-44" @update:value="reload" />
+        </div>
+
+        <GDataTable :columns="columns" :data="hits" :loading="loading" :pagination="false" :scroll-x="820">
+            <template #loading>
+                <Loading />
+            </template>
+            <template #empty>
+                <GEmpty :description="trans('empty_catalog')" />
+            </template>
+        </GDataTable>
+
+        <div v-if="pageCount > 1" class="flex justify-center mt-4">
+            <n-pagination v-model:page="page" :page-count="pageCount" @update:page="reload" />
+        </div>
+    </div>
+</template>
+
+<script setup lang="ts">
+import { h, ref, computed, resolveComponent, onMounted } from "vue";
+import { NInput, NSelect, NPagination } from "naive-ui";
+import { usePluginTrans } from "@gameap/plugin-sdk";
+import { search, iconProxyUrl, apiErrorMessage } from "../api/plugin";
+import { formatNumber, timeAgo } from "../lib/format";
+import type { ModrinthHit } from "../types";
+
+const props = defineProps<{
+    pluginId: string;
+    serverId: number;
+    loader: string;
+    gameVersion: string;
+    installedIds: string[];
+}>();
+
+const emit = defineEmits<{
+    (e: "install", projectId: string, versionId?: string): void;
+    (e: "open-versions", projectId: string, installedVersionId: string, name: string): void;
+    (e: "open-details", hit: ModrinthHit): void;
+}>();
+
+const { trans } = usePluginTrans();
+const GButton = resolveComponent("GButton");
+const GIcon = resolveComponent("GIcon");
+
+const ICON_STYLE =
+    "width:40px;height:40px;min-width:40px;object-fit:cover;border-radius:6px;background:rgba(120,120,120,0.12)";
+
+const LIMIT = 20;
+const query = ref("");
+const sortIndex = ref("relevance");
+const page = ref(1);
+const loading = ref(false);
+const hits = ref<ModrinthHit[]>([]);
+const totalHits = ref(0);
+let debounce = 0;
+
+const sortOptions = computed(() => [
+    { label: trans("sort_relevance"), value: "relevance" },
+    { label: trans("sort_downloads"), value: "downloads" },
+    { label: trans("sort_newest"), value: "newest" },
+    { label: trans("sort_updated"), value: "updated" },
+]);
+
+const pageCount = computed(() => Math.min(Math.ceil(totalHits.value / LIMIT), 500));
+const installedSet = computed(() => new Set(props.installedIds));
+
+const columns = computed(() => [
+    {
+        title: "",
+        key: "icon",
+        width: 56,
+        render(row: ModrinthHit) {
+            return h("img", {
+                src: iconProxyUrl(props.pluginId, props.serverId, row.icon_url),
+                width: 40,
+                height: 40,
+                // Inline style, not Tailwind: the panel purges utilities it doesn't
+                // use (object-cover/w-10/h-10 are absent), which would let the row
+                // height stretch the icon. CSP style-src allows 'unsafe-inline'.
+                style: ICON_STYLE,
+                loading: "lazy",
+                onError: (e: Event) => {
+                    (e.target as HTMLImageElement).style.visibility = "hidden";
+                },
+            });
+        },
+    },
+    {
+        title: trans("col_name"),
+        key: "title",
+        render(row: ModrinthHit) {
+            return h("div", { class: "flex flex-col min-w-0" }, [
+                h(
+                    "a",
+                    {
+                        href: "#",
+                        class: "font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer",
+                        onClick: (e: Event) => {
+                            e.preventDefault();
+                            emit("open-details", row);
+                        },
+                    },
+                    row.title
+                ),
+                h(
+                    "div",
+                    {
+                        class: "text-xs text-stone-500 dark:text-stone-400",
+                        // line-clamp-2 is purged from the panel CSS; clamp inline instead.
+                        style: "display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden",
+                    },
+                    row.description
+                ),
+                h("div", { class: "text-xs text-stone-400 mt-0.5" }, trans("by_author", { author: row.author || "—" })),
+            ]);
+        },
+    },
+    {
+        title: trans("col_downloads"),
+        key: "downloads",
+        width: 110,
+        render(row: ModrinthHit) {
+            return h("span", { class: "inline-flex items-center gap-1 text-stone-600 dark:text-stone-300" }, [
+                h(GIcon, { name: "download", size: "sm", class: "text-stone-400" }),
+                formatNumber(row.downloads),
+            ]);
+        },
+    },
+    {
+        title: trans("col_updated"),
+        key: "date_modified",
+        width: 130,
+        render(row: ModrinthHit) {
+            return h("span", { class: "text-stone-500 dark:text-stone-400 text-sm" }, timeAgo(row.date_modified));
+        },
+    },
+    {
+        title: trans("col_actions"),
+        key: "actions",
+        width: 210,
+        render(row: ModrinthHit) {
+            if (installedSet.value.has(row.project_id)) {
+                return h(
+                    GButton,
+                    { color: "gray", size: "small", disabled: true },
+                    () => [h(GIcon, { name: "check", class: "mr-1" }), trans("action_installed")]
+                );
+            }
+            return h("div", { class: "flex gap-1" }, [
+                h(
+                    GButton,
+                    { color: "blue", size: "small", onClick: () => emit("install", row.project_id, undefined) },
+                    () => [h(GIcon, { name: "download", class: "mr-1" }), trans("action_install")]
+                ),
+                h(
+                    GButton,
+                    { color: "white", size: "small", onClick: () => emit("open-versions", row.project_id, "", row.title) },
+                    () => [h(GIcon, { name: "list" })]
+                ),
+            ]);
+        },
+    },
+]);
+
+function onSearchInput(): void {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(() => {
+        page.value = 1;
+        reload();
+    }, 400);
+}
+
+async function reload(): Promise<void> {
+    loading.value = true;
+    try {
+        const res = await search(props.pluginId, props.serverId, {
+            loader: props.loader,
+            q: query.value || undefined,
+            game_version: props.gameVersion || undefined,
+            offset: (page.value - 1) * LIMIT,
+            limit: LIMIT,
+            index: sortIndex.value,
+        });
+        hits.value = res.hits || [];
+        totalHits.value = res.total_hits || 0;
+    } catch (error) {
+        (window as unknown as { $message?: { error: (m: string) => void } }).$message?.error(
+            apiErrorMessage(error, trans("load_failed"))
+        );
+        hits.value = [];
+        totalHits.value = 0;
+    } finally {
+        loading.value = false;
+    }
+}
+
+onMounted(reload);
+</script>

@@ -1,0 +1,260 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { createHash } from "node:crypto";
+import { loadPlugin, HostMock } from "./harness/instantiate.mjs";
+
+const BASE = "https://api.modrinth.com/v2";
+
+function sha1(bytes) {
+  return createHash("sha1").update(Buffer.from(bytes)).digest("hex");
+}
+
+function jsonBytes(obj) {
+  return new TextEncoder().encode(JSON.stringify(obj));
+}
+
+// A Modrinth version object with one primary file of `size` bytes.
+function versionFixture(id, projectId, filename, size, loaders, gameVersions, deps = []) {
+  const content = new Uint8Array(size).map((_, i) => (i * 7) & 0xff);
+  return {
+    content,
+    json: {
+      id,
+      project_id: projectId,
+      name: filename,
+      version_number: id + "-num",
+      version_type: "release",
+      game_versions: gameVersions,
+      loaders,
+      dependencies: deps,
+      files: [
+        {
+          url: `https://cdn.modrinth.com/data/${projectId}/${filename}`,
+          filename,
+          primary: true,
+          size,
+          hashes: { sha1: sha1(content) },
+        },
+      ],
+    },
+  };
+}
+
+// Build a fetch handler from a routing table plus range support for file URLs.
+function fetchRouter(routes) {
+  return (req) => {
+    const url = req.url.split("?")[0];
+    const entry = routes[url] || routes[req.url];
+    if (!entry) {
+      return { statusCode: 404, body: jsonBytes({ error: "not found" }) };
+    }
+    if (entry.file) {
+      const range = req.headers && req.headers["Range"];
+      const total = entry.file;
+      if (range) {
+        const m = /bytes=(\d+)-(\d+)/.exec(range);
+        const start = parseInt(m[1], 10);
+        const end = Math.min(parseInt(m[2], 10), total.length - 1);
+        return { statusCode: 206, body: total.slice(start, end + 1) };
+      }
+      return { statusCode: 200, body: total };
+    }
+    return { statusCode: entry.status || 200, body: entry.body };
+  };
+}
+
+function mcMock() {
+  return new HostMock()
+    .addServer(5, { gameId: "minecraft", dsId: 2, dir: "servers/mc" })
+    .addGame("minecraft", "Minecraft")
+    .addNode(2, "/srv");
+}
+
+describe("state", () => {
+  it("reports the resolved loader and folder", async () => {
+    const p = await loadPlugin(mcMock());
+    const res = p.http({ path: "/servers/5/state", pathParams: { id: "5" }, query: { loader: "paper" } });
+    expect(res.status).toBe(200);
+    expect(res.json.loader.value).toBe("paper");
+    expect(res.json.loader.project_type).toBe("plugin");
+    expect(res.json.loader.folder).toBe("plugins");
+    expect(res.json.loader.supported).toBe(true);
+    expect(res.json.installed_count).toBe(0);
+  });
+
+  it("marks vanilla as unsupported", async () => {
+    const p = await loadPlugin(mcMock());
+    const res = p.http({ path: "/servers/5/state", pathParams: { id: "5" }, query: { loader: "vanilla" } });
+    expect(res.json.loader.supported).toBe(false);
+  });
+
+  it("rejects non-minecraft servers", async () => {
+    const mock = new HostMock().addServer(9, { gameId: "cstrike" }).addGame("cstrike", "GoldSource").addNode(1, "/srv");
+    const p = await loadPlugin(mock);
+    const res = p.http({ path: "/servers/9/state", pathParams: { id: "9" }, query: { loader: "paper" } });
+    expect(res.status).toBe(422);
+    expect(res.json.code).toBe("UNSUPPORTED_GAME");
+  });
+});
+
+describe("search proxy", () => {
+  it("passes through Modrinth bytes and caches", async () => {
+    const mock = mcMock();
+    const payload = jsonBytes({ hits: [{ project_id: "x" }], total_hits: 1 });
+    let fetchCount = 0;
+    mock.fetchHandler = (req) => {
+      fetchCount++;
+      expect(req.url).toContain("/search");
+      expect(decodeURIComponent(req.url)).toContain("project_type:mod");
+      expect(decodeURIComponent(req.url)).toContain("categories:fabric");
+      return { statusCode: 200, body: payload };
+    };
+    const p = await loadPlugin(mock);
+    const first = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "sodium" } });
+    expect(first.status).toBe(200);
+    expect(first.headers["X-Cache"]).toBe("MISS");
+    expect(first.json.total_hits).toBe(1);
+
+    const second = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "sodium" } });
+    expect(second.headers["X-Cache"]).toBe("HIT");
+    expect(fetchCount).toBe(1);
+  });
+
+  it("rejects an unknown loader", async () => {
+    const p = await loadPlugin(mcMock());
+    const res = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "bogus" } });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("install / toggle / reconcile / uninstall", () => {
+  let mock;
+  let p;
+  const v = versionFixture("VER1", "AABBCCDD", "testmod-1.0.0.jar", 2048, ["fabric"], ["1.20.1"]);
+
+  beforeEach(async () => {
+    mock = mcMock();
+    mock.fetchHandler = fetchRouter({
+      [`${BASE}/version/VER1`]: { body: jsonBytes(v.json) },
+      [`https://cdn.modrinth.com/data/AABBCCDD/testmod-1.0.0.jar`]: { file: v.content },
+    });
+    p = await loadPlugin(mock);
+  });
+
+  it("installs a specific version and records it", async () => {
+    const res = p.http({
+      method: "POST",
+      path: "/servers/5/mods/install",
+      pathParams: { id: "5" },
+      body: { loader: "fabric", game_version: "1.20.1", project_id: "AABBCCDD", version_id: "VER1" },
+    });
+    expect(res.status).toBe(201);
+    expect(res.json.root.filename).toBe("testmod-1.0.0.jar");
+
+    const uploads = mock.callsFor("gameap-nodefs", "upload");
+    expect(uploads.length).toBe(1);
+    expect(uploads[0].req.path).toBe("/srv/servers/mc/mods/testmod-1.0.0.jar");
+    expect(uploads[0].req.permissions).toBe(0o644);
+    expect(Buffer.from(uploads[0].req.content)).toEqual(Buffer.from(v.content));
+
+    const kv = JSON.parse(new TextDecoder().decode(mock.storage.get("server:5:installed")));
+    expect(kv).toHaveLength(1);
+    expect(kv[0].project_id).toBe("AABBCCDD");
+    expect(kv[0].filename).toBe("testmod-1.0.0.jar");
+    expect(kv[0].sha1).toBe(sha1(v.content));
+    expect(kv[0].enabled).toBe(true);
+  });
+
+  it("refuses to reinstall an installed project", async () => {
+    const body = { loader: "fabric", game_version: "1.20.1", project_id: "AABBCCDD", version_id: "VER1" };
+    p.http({ method: "POST", path: "/servers/5/mods/install", pathParams: { id: "5" }, body });
+    const again = p.http({ method: "POST", path: "/servers/5/mods/install", pathParams: { id: "5" }, body });
+    expect(again.status).toBe(409);
+    expect(again.json.code).toBe("ALREADY_INSTALLED");
+  });
+
+  it("toggles a mod by renaming and reconciles disk state", async () => {
+    const body = { loader: "fabric", game_version: "1.20.1", project_id: "AABBCCDD", version_id: "VER1" };
+    p.http({ method: "POST", path: "/servers/5/mods/install", pathParams: { id: "5" }, body });
+
+    const off = p.http({ method: "POST", path: "/servers/5/mods/AABBCCDD/toggle", pathParams: { id: "5", project: "AABBCCDD" }, body: { enabled: false } });
+    expect(off.status).toBe(200);
+    expect(off.json.enabled).toBe(false);
+    const moves = mock.callsFor("gameap-nodefs", "move");
+    expect(moves[0].req.source).toBe("/srv/servers/mc/mods/testmod-1.0.0.jar");
+    expect(moves[0].req.destination).toBe("/srv/servers/mc/mods/testmod-1.0.0.jar.disabled");
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.json.mods).toHaveLength(1);
+    expect(list.json.mods[0].enabled).toBe(false);
+    expect(list.json.mods[0].missing).toBe(false);
+  });
+
+  it("uninstalls and clears the record", async () => {
+    const body = { loader: "fabric", game_version: "1.20.1", project_id: "AABBCCDD", version_id: "VER1" };
+    p.http({ method: "POST", path: "/servers/5/mods/install", pathParams: { id: "5" }, body });
+
+    const res = p.http({ method: "DELETE", path: "/servers/5/mods/AABBCCDD", pathParams: { id: "5", project: "AABBCCDD" } });
+    expect(res.status).toBe(200);
+    expect(res.json.removed).toBe(true);
+    expect(res.json.files_removed).toContain("testmod-1.0.0.jar");
+    const kv = JSON.parse(new TextDecoder().decode(mock.storage.get("server:5:installed")));
+    expect(kv).toHaveLength(0);
+  });
+
+  it("reports unmanaged jars on disk", async () => {
+    mock.putFile(2, "/srv/servers/mc/mods/rogue.jar", new Uint8Array([1, 2, 3]));
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.json.unmanaged.map((u) => u.filename)).toContain("rogue.jar");
+  });
+});
+
+describe("chunked download", () => {
+  it("assembles a multi-chunk file via Range and verifies sha1", async () => {
+    const size = 20 * 1024 * 1024; // 3 chunks: 8 + 8 + 4
+    const v = versionFixture("VBIG", "BIGPROJ0", "big-1.0.jar", size, ["fabric"], ["1.20.1"]);
+    const mock = mcMock();
+    let rangeRequests = 0;
+    const router = fetchRouter({
+      [`${BASE}/version/VBIG`]: { body: jsonBytes(v.json) },
+      [`https://cdn.modrinth.com/data/BIGPROJ0/big-1.0.jar`]: { file: v.content },
+    });
+    mock.fetchHandler = (req) => {
+      if (req.headers && req.headers["Range"]) rangeRequests++;
+      return router(req);
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      method: "POST",
+      path: "/servers/5/mods/install",
+      pathParams: { id: "5" },
+      body: { loader: "fabric", game_version: "1.20.1", project_id: "BIGPROJ0", version_id: "VBIG" },
+    });
+    expect(res.status).toBe(201);
+    expect(rangeRequests).toBe(3);
+    const uploads = mock.callsFor("gameap-nodefs", "upload");
+    expect(Buffer.from(uploads[0].req.content).length).toBe(size);
+    expect(sha1(uploads[0].req.content)).toBe(sha1(v.content));
+  });
+
+  it("rejects when the source ignores Range and truncates", async () => {
+    const size = 20 * 1024 * 1024;
+    const v = versionFixture("VTRUNC", "TRUNCED0", "trunc.jar", size, ["fabric"], ["1.20.1"]);
+    const mock = mcMock();
+    mock.fetchHandler = (req) => {
+      const url = req.url.split("?")[0];
+      if (url.endsWith("/version/VTRUNC")) return { statusCode: 200, body: jsonBytes(v.json) };
+      // Ignores Range: always returns a 10 MB truncated body with status 200.
+      return { statusCode: 200, body: v.content.slice(0, 10 * 1024 * 1024) };
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      method: "POST",
+      path: "/servers/5/mods/install",
+      pathParams: { id: "5" },
+      body: { loader: "fabric", game_version: "1.20.1", project_id: "TRUNCED0", version_id: "VTRUNC" },
+    });
+    expect(res.status).toBe(502);
+    expect(res.json.code).toBe("RANGE_NOT_SUPPORTED");
+    expect(mock.callsFor("gameap-nodefs", "upload").length).toBe(0);
+  });
+});

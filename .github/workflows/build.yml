@@ -1,0 +1,101 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Ref of gameap/gameap providing web/plugin-sdk; pin to a SHA if the SDK drifts
+  # from frontend/package-lock.json
+  GAMEAP_REF: main
+  # Ref of gameap/gameap-proto providing the AssemblyScript/JS proto packages;
+  # pin to a SHA if they drift from package-lock.json
+  GAMEAP_PROTO_REF: main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin-minecraft-modrinth
+
+      # The frontend depends on file:../../gameap-api/web/plugin-sdk, so the
+      # gameap repo must be checked out as a sibling directory named gameap-api.
+      - uses: actions/checkout@v4
+        with:
+          repository: gameap/gameap
+          ref: ${{ env.GAMEAP_REF }}
+          path: gameap-api
+
+      # package.json depends on file:../gameap-proto/assemblyscript (asc build)
+      # and file:../gameap-proto/js (test harness).
+      - uses: actions/checkout@v4
+        with:
+          repository: gameap/gameap-proto
+          ref: ${{ env.GAMEAP_PROTO_REF }}
+          path: gameap-proto
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            gameap-api/web/plugin-sdk/package-lock.json
+            plugin-minecraft-modrinth/frontend/package-lock.json
+            plugin-minecraft-modrinth/package-lock.json
+
+      # @gameap/proto (JS, protobuf-es) is consumed by the test harness via a
+      # file: dependency and must be built so its dist/ exists.
+      - name: Build proto JS package
+        working-directory: gameap-proto/js
+        run: |
+          npm ci
+          npm run build
+
+      # The @gameap/ui tarball on npm is missing its icons/ directory, so the
+      # package from the gameap checkout is installed over it. SDK is built with
+      # vite only ("npm run build" also runs tsc, which fails on @gameap/ui's
+      # missing type declarations); the frontend build only needs dist/index.js.
+      - name: Build plugin SDK
+        working-directory: gameap-api/web/plugin-sdk
+        run: |
+          npm ci
+          npm install --no-save ../frontend/packages/gameap-ui
+          npx vite build
+
+      - name: Build frontend
+        working-directory: plugin-minecraft-modrinth/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test frontend
+        working-directory: plugin-minecraft-modrinth/frontend
+        run: npm test
+
+      # Backend build embeds the frontend bundle produced above.
+      - name: Lint backend
+        working-directory: plugin-minecraft-modrinth
+        run: |
+          npm ci
+          npm run check
+
+      - name: Build wasm
+        working-directory: plugin-minecraft-modrinth
+        run: npm run build
+
+      - name: Test backend
+        working-directory: plugin-minecraft-modrinth
+        run: npm test
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-modrinth-wasm
+          path: plugin-minecraft-modrinth/minecraft-modrinth.wasm

@@ -1,0 +1,8 @@
+node_modules/
+build/
+*.wasm
+*.wasm.asc
+frontend/dist/
+frontend/node_modules/
+coverage/
+.DS_Store

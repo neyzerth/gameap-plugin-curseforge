@@ -1,0 +1,22 @@
+{
+  "name": "plugin-minecraft-modrinth",
+  "version": "0.1.0",
+  "description": "GameAP plugin to browse, install, update and manage Minecraft mods and plugins from Modrinth",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "codegen": "node scripts/embed-frontend.mjs",
+    "check": "npm run codegen && asc assembly/index.ts --target check",
+    "build": "npm run codegen && asc assembly/index.ts --target release",
+    "build:debug": "npm run codegen && asc assembly/index_debug.ts --target debug",
+    "test": "npm run build:debug && vitest run"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "^2.12.1",
+    "@gameap/proto": "file:../gameap-proto/js",
+    "@gameap/proto-as": "file:../gameap-proto/assemblyscript",
+    "as-proto": "1.3.0",
+    "assemblyscript": "0.28.19",
+    "vitest": "^3.0.0"
+  }
+}

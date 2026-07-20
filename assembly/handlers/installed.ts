@@ -1,0 +1,135 @@
+// GET /servers/{id}/mods — the recorded mods for this loader's folder, reconciled
+// with what is actually on disk: each entry reports whether its file is present and
+// whether it is enabled (derived from the filename), plus any unmanaged jars found.
+
+import { HTTPRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPRequest";
+import { HTTPResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPResponse";
+import { FileType } from "@gameap/proto-as/assembly/proto/gameap/plugin/sdk/nodefs/FileType";
+import { ServerCtx } from "./ctx";
+import { pathParam, queryFirst } from "../http/request";
+import { ApiError, ErrBox, jsonResponse } from "../http/response";
+import { JsonWriter } from "../json/writer";
+import { resolveLoader } from "../modrinth/loaders";
+import { InstalledMod, loadInstalled } from "../store/installed_repo";
+import { readDir } from "../host/nodefs";
+import { joinPath, DISABLED_SUFFIX } from "../core/paths";
+
+export function handleInstalled(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
+  const ctx = ServerCtx.resolve(pathParam(params, "id"), true);
+  if (ctx === null) {
+    return null;
+  }
+  const spec = resolveLoader(queryFirst(req, "loader"));
+  if (spec === null || !spec.supported) {
+    ErrBox.set(400, "INVALID_INPUT", "a supported loader is required");
+    return null;
+  }
+
+  const installed = loadInstalled(ctx.serverId);
+  const folderAbs = joinPath(ctx.rootAbs, spec.folder);
+  const dir = readDir(ctx.nodeId, folderAbs);
+
+  const present = new Set<string>();
+  let folderExists = false;
+  if (dir !== null && dir.error.length == 0) {
+    folderExists = true;
+    for (let i = 0; i < dir.files.length; i++) {
+      const f = dir.files[i];
+      if (f.type == FileType.FILE_TYPE_FILE) {
+        present.add(f.name);
+      }
+    }
+  }
+
+  // Names owned by KV entries, to separate managed files from unmanaged jars.
+  const managed = new Set<string>();
+  for (let i = 0; i < installed.length; i++) {
+    if (installed[i].folder == spec.folder) {
+      managed.add(installed[i].filename);
+      managed.add(installed[i].filename + DISABLED_SUFFIX);
+    }
+  }
+
+  const w = new JsonWriter();
+  w.beginObj();
+  w.key("folder");
+  w.str(spec.folder);
+  w.key("folder_exists");
+  w.bool(folderExists);
+
+  w.key("mods");
+  w.beginArr();
+  for (let i = 0; i < installed.length; i++) {
+    const m = installed[i];
+    if (m.folder != spec.folder) {
+      continue;
+    }
+    const enabledPresent = present.has(m.filename);
+    const disabledPresent = present.has(m.filename + DISABLED_SUFFIX);
+    const missing = !enabledPresent && !disabledPresent;
+    const enabled = enabledPresent ? true : disabledPresent ? false : m.enabled;
+    writeMod(w, m, missing, enabled);
+  }
+  w.endArr();
+
+  w.key("unmanaged");
+  w.beginArr();
+  const names = present.values();
+  for (let i = 0; i < names.length; i++) {
+    const name = names[i];
+    if (managed.has(name)) {
+      continue;
+    }
+    const lower = name.toLowerCase();
+    const isJar = lower.endsWith(".jar");
+    const isDisabled = lower.endsWith(".jar" + DISABLED_SUFFIX);
+    if (!isJar && !isDisabled) {
+      continue;
+    }
+    w.beginObj();
+    w.key("filename");
+    w.str(name);
+    w.key("enabled");
+    w.bool(isJar);
+    w.endObj();
+  }
+  w.endArr();
+
+  w.endObj();
+  return jsonResponse(200, w.toBytes());
+}
+
+function writeMod(w: JsonWriter, m: InstalledMod, missing: bool, enabled: bool): void {
+  w.beginObj();
+  w.key("project_id");
+  w.str(m.projectId);
+  w.key("project_type");
+  w.str(m.projectType);
+  w.key("slug");
+  w.str(m.slug);
+  w.key("name");
+  w.str(m.name);
+  w.key("icon_url");
+  w.str(m.iconUrl);
+  w.key("version_id");
+  w.str(m.versionId);
+  w.key("version_number");
+  w.str(m.versionNumber);
+  w.key("filename");
+  w.str(m.filename);
+  w.key("loader");
+  w.str(m.loader);
+  w.key("game_version");
+  w.str(m.gameVersion);
+  w.key("size");
+  w.uint(m.size);
+  w.key("enabled");
+  w.bool(enabled);
+  w.key("missing");
+  w.bool(missing);
+  w.key("installed_as_dependency");
+  w.bool(m.installedAsDependency);
+  w.key("updated_at");
+  w.int(m.updatedAt);
+  w.endObj();
+}
