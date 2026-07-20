@@ -38,9 +38,6 @@
                     :loader="state.loader"
                     :mc-version="effectiveVersion"
                     :installed-count="installedCount"
-                    :refreshing="loading"
-                    @open-folder="openFolder"
-                    @refresh="redetect"
                 />
 
                 <n-tabs v-model:value="activeTab" type="line" animated class="mt-3">
@@ -343,10 +340,6 @@ function refreshAll(): void {
     if (installedRef.value) {
         installedRef.value.refresh();
     }
-}
-
-function openFolder(): void {
-    window.location.hash = "#files";
 }
 
 onMounted(async () => {

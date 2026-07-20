@@ -1,33 +1,33 @@
 <template>
     <div>
         <div class="flex flex-wrap items-center gap-2 mb-4">
-            <n-input
-                v-model:value="query"
-                :placeholder="trans('search_placeholder')"
-                clearable
-                class="w-64 max-w-full"
-                @update:value="onSearchInput"
-            >
-                <template #prefix>
-                    <GIcon name="search" size="sm" class="text-stone-400" />
-                </template>
-            </n-input>
-            <n-select v-model:value="sortIndex" :options="sortOptions" class="w-44" @update:value="reload" />
-            <n-select
-                v-if="categoryOptions.length"
-                v-model:value="selectedCategories"
-                :options="categoryOptions"
-                multiple
-                filterable
-                clearable
-                max-tag-count="responsive"
-                :placeholder="trans('filter_categories')"
-                class="w-64 max-w-full"
-                @update:value="onCategoryChange"
-            />
+            <div style="flex:1 1 260px;min-width:200px;max-width:28rem">
+                <n-input
+                    v-model:value="query"
+                    :placeholder="trans('search_placeholder')"
+                    clearable
+                    @update:value="onSearchInput"
+                >
+                    <template #prefix>
+                        <GIcon name="search" size="sm" class="text-stone-400" />
+                    </template>
+                </n-input>
+            </div>
+            <div v-if="categoryOptions.length" style="flex:0 1 320px;min-width:200px;max-width:100%">
+                <n-select
+                    v-model:value="selectedCategories"
+                    :options="categoryOptions"
+                    multiple
+                    filterable
+                    clearable
+                    max-tag-count="responsive"
+                    :placeholder="trans('filter_categories')"
+                    @update:value="onCategoryChange"
+                />
+            </div>
         </div>
 
-        <GDataTable :columns="columns" :data="hits" :loading="loading" :pagination="false" :scroll-x="820">
+        <GDataTable :columns="columns" :data="hits" :loading="loading" :pagination="false" :scroll-x="930">
             <template #loading>
                 <Loading />
             </template>
@@ -82,15 +82,32 @@ const selectedCategories = ref<string[]>([]);
 const categoryOptions = ref<{ label: string; value: string }[]>([]);
 let debounce = 0;
 
-const sortOptions = computed(() => [
-    { label: trans("sort_relevance"), value: "relevance" },
-    { label: trans("sort_downloads"), value: "downloads" },
-    { label: trans("sort_newest"), value: "newest" },
-    { label: trans("sort_updated"), value: "updated" },
-]);
-
 const pageCount = computed(() => Math.min(Math.ceil(totalHits.value / LIMIT), 500));
 const installedSet = computed(() => new Set(props.installedIds));
+
+function setSort(index: string): void {
+    sortIndex.value = sortIndex.value === index ? "relevance" : index;
+    page.value = 1;
+    reload();
+}
+
+// Sortable column header. Modrinth sorts one direction per index, so a click just activates
+// that index (descending); clicking the active column again clears back to relevance.
+// naive-ui accepts a function `title`, used here to mark the active column with a caret.
+function sortableHeader(labelKey: string, index: string) {
+    return () =>
+        h(
+            "span",
+            {
+                class: "inline-flex items-center gap-1 cursor-pointer select-none hover:text-blue-500",
+                onClick: () => setSort(index),
+            },
+            [
+                trans(labelKey),
+                sortIndex.value === index ? h("span", { class: "text-blue-500 text-xs" }, "▾") : null,
+            ]
+        );
+}
 
 const columns = computed(() => [
     {
@@ -144,7 +161,7 @@ const columns = computed(() => [
         },
     },
     {
-        title: trans("col_downloads"),
+        title: sortableHeader("col_downloads", "downloads"),
         key: "downloads",
         width: 110,
         render(row: ModrinthHit) {
@@ -155,7 +172,18 @@ const columns = computed(() => [
         },
     },
     {
-        title: trans("col_updated"),
+        title: sortableHeader("col_followers", "follows"),
+        key: "follows",
+        width: 110,
+        render(row: ModrinthHit) {
+            return h("span", { class: "inline-flex items-center gap-1 text-stone-600 dark:text-stone-300" }, [
+                h(GIcon, { name: "heart", size: "sm", class: "text-stone-400" }),
+                formatNumber(row.follows),
+            ]);
+        },
+    },
+    {
+        title: sortableHeader("col_updated", "updated"),
         key: "date_modified",
         width: 130,
         render(row: ModrinthHit) {

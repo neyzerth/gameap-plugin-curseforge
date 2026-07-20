@@ -18,21 +18,6 @@
             <GIcon name="check" size="sm" />
             <span>{{ trans('header_installed') }}: {{ installedCount }}</span>
         </span>
-
-        <a
-            class="ml-auto link text-sm cursor-pointer inline-flex items-center gap-1"
-            @click="$emit('refresh')"
-        >
-            <GIcon name="refresh" size="sm" :class="refreshing ? 'fa-spin' : ''" />
-            {{ trans('refresh') }}
-        </a>
-        <a
-            class="link text-sm cursor-pointer inline-flex items-center gap-1"
-            @click="$emit('open-folder')"
-        >
-            <GIcon name="folder" size="sm" />
-            {{ trans('open_folder') }}
-        </a>
     </div>
 </template>
 
@@ -44,10 +29,7 @@ defineProps<{
     loader: LoaderInfo;
     mcVersion: string;
     installedCount: number;
-    refreshing: boolean;
 }>();
-
-defineEmits<{ (e: "open-folder"): void; (e: "refresh"): void }>();
 
 const { trans } = usePluginTrans();
 </script>

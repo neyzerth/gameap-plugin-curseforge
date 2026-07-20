@@ -21,11 +21,6 @@ export default {
   tab_installed: "Installed",
 
   search_placeholder: "Search Modrinth…",
-  sort_label: "Sort",
-  sort_relevance: "Relevance",
-  sort_downloads: "Downloads",
-  sort_newest: "Newest",
-  sort_updated: "Recently updated",
 
   filter_categories: "Categories",
   cat_adventure: "Adventure",
@@ -50,6 +45,7 @@ export default {
 
   col_name: "Name",
   col_downloads: "Downloads",
+  col_followers: "Followers",
   col_updated: "Updated",
   col_version: "Version",
   col_status: "Status",

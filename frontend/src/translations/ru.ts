@@ -21,11 +21,6 @@ export default {
   tab_installed: "Установленные",
 
   search_placeholder: "Поиск в Modrinth…",
-  sort_label: "Сортировка",
-  sort_relevance: "Релевантность",
-  sort_downloads: "Загрузки",
-  sort_newest: "Новые",
-  sort_updated: "Недавно обновлённые",
 
   filter_categories: "Категории",
   cat_adventure: "Приключения",
@@ -50,6 +45,7 @@ export default {
 
   col_name: "Название",
   col_downloads: "Загрузки",
+  col_followers: "Подписчики",
   col_updated: "Обновлён",
   col_version: "Версия",
   col_status: "Статус",
