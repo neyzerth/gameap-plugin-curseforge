@@ -100,12 +100,12 @@ describe("settings: encrypted CurseForge API key", () => {
   it("catalogue routes answer 503 SETUP_REQUIRED until a key is stored", async () => {
     const mock = mcMock();
     mock.fetchHandler = () => {
-      throw new Error("must not fetch Modrinth without a key");
+      throw new Error("must not fetch CurseForge without a key");
     };
     const p = await loadPlugin(mock);
     const res = p.http({
       method: "GET",
-      path: "/servers/5/modrinth/search",
+      path: "/servers/5/catalog/search",
       pathParams: { id: "5" },
       query: { loader: "fabric", q: "sodium" },
     });

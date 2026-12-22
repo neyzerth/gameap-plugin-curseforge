@@ -29,7 +29,7 @@ describe("ABI surface", () => {
     const p = await loadPlugin();
     const routes = p.getHttpRoutes().routes;
     expect(routes.length).toBe(18);
-    const iconPath = "/servers/{id}/modrinth/icon";
+    const iconPath = "/servers/{id}/catalog/icon";
     for (const r of routes) {
       if (r.path === iconPath) {
         expect(r.requiresAuth).toBe(false);

@@ -6,9 +6,9 @@ import axios from "axios";
 import type {
   StateResponse,
   SearchResponse,
-  ModrinthCategory,
-  ModrinthVersion,
-  ModrinthProject,
+  CatalogCategory,
+  CatalogVersion,
+  CatalogProject,
   InstalledResponse,
   PreviewResponse,
   SettingsResponse,
@@ -41,7 +41,8 @@ export interface SearchParams {
   offset?: number;
   limit?: number;
   index?: string;
-  categories?: string[];
+  /** Numeric CurseForge category ids, as stringified numbers. */
+  category_id?: string[];
 }
 
 export async function getState(pluginId: string, serverId: number, loader: string, gameVersion: string): Promise<StateResponse> {
@@ -52,37 +53,39 @@ export async function getState(pluginId: string, serverId: number, loader: strin
 }
 
 export async function search(pluginId: string, serverId: number, params: SearchParams): Promise<SearchResponse> {
-  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/search`, {
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/catalog/search`, {
     params,
     paramsSerializer: { indexes: null },
   });
   return res.data as SearchResponse;
 }
 
-export async function getCategories(pluginId: string, serverId: number): Promise<ModrinthCategory[]> {
-  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/tags/categories`);
-  return res.data as ModrinthCategory[];
+export async function getCategories(pluginId: string, serverId: number, loader?: string): Promise<CatalogCategory[]> {
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/catalog/tags/categories`, {
+    params: loader ? { loader } : undefined,
+  });
+  return res.data as CatalogCategory[];
 }
 
-export async function getVersions(pluginId: string, serverId: number, project: string, loader: string, gameVersion: string): Promise<ModrinthVersion[]> {
-  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/projects/${project}/versions`, {
+export async function getVersions(pluginId: string, serverId: number, project: string, loader: string, gameVersion: string): Promise<CatalogVersion[]> {
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/catalog/projects/${project}/versions`, {
     params: { loader, game_version: gameVersion },
   });
-  return res.data as ModrinthVersion[];
+  return res.data as CatalogVersion[];
 }
 
-export async function getProjects(pluginId: string, serverId: number, ids: string[]): Promise<ModrinthProject[]> {
+export async function getProjects(pluginId: string, serverId: number, ids: string[]): Promise<CatalogProject[]> {
   if (ids.length === 0) {
     return [];
   }
-  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/modrinth/projects`, {
+  const res = await axios.get(`${base(pluginId)}/servers/${serverId}/catalog/projects`, {
     params: { ids },
     paramsSerializer: { indexes: null },
   });
-  return res.data as ModrinthProject[];
+  return res.data as CatalogProject[];
 }
 
-export async function getProject(pluginId: string, serverId: number, id: string): Promise<ModrinthProject | null> {
+export async function getProject(pluginId: string, serverId: number, id: string): Promise<CatalogProject | null> {
   const projects = await getProjects(pluginId, serverId, [id]);
   return projects.length > 0 ? projects[0] : null;
 }
@@ -135,7 +138,7 @@ export function iconProxyUrl(pluginId: string, serverId: number, url: string | u
   if (!url || (url.indexOf("https://media.forgecdn.net/") !== 0 && url.indexOf("https://www.forgecdn.net/") !== 0)) {
     return "";
   }
-  return `${base(pluginId)}/servers/${serverId}/modrinth/icon?url=${encodeURIComponent(url)}`;
+  return `${base(pluginId)}/servers/${serverId}/catalog/icon?url=${encodeURIComponent(url)}`;
 }
 
 // ---- plugin-wide settings (admin-only) ----

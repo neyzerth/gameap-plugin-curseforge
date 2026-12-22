@@ -107,7 +107,7 @@ describe("catalog search (CurseForge)", () => {
     };
     const p = await loadPlugin(mock);
     const res = p.http({
-      path: "/servers/5/modrinth/search",
+      path: "/servers/5/catalog/search",
       pathParams: { id: "5" },
       query: { loader: "fabric", q: "testmod", game_version: "1.20.1" },
     });
@@ -143,17 +143,38 @@ describe("catalog search (CurseForge)", () => {
       return { statusCode: 200, body: jsonBytes(searchFixture(testModRecord)) };
     };
     const p = await loadPlugin(mock);
-    const first = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "testmod" } });
+    const first = p.http({ path: "/servers/5/catalog/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "testmod" } });
     expect(first.status).toBe(200);
-    const second = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "testmod" } });
+    const second = p.http({ path: "/servers/5/catalog/search", pathParams: { id: "5" }, query: { loader: "fabric", q: "testmod" } });
     expect(second.status).toBe(200);
     expect(second.json.total_hits).toBe(1);
     expect(fetchCount).toBe(1);
   });
 
+  it("filters by numeric category_id and ignores junk values", async () => {
+    const mock = mcMock();
+    let seenUrl = "";
+    mock.fetchHandler = (req) => {
+      seenUrl = decodeURIComponent(req.url);
+      return { statusCode: 200, body: jsonBytes(searchFixture(testModRecord)) };
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      path: "/servers/5/catalog/search",
+      pathParams: { id: "5" },
+      query: { loader: "fabric", category_id: ["423", "406", "abc", "12x", "-5"] },
+    });
+    expect(res.status).toBe(200);
+    expect(seenUrl).toContain("categoryId=423");
+    expect(seenUrl).toContain("categoryId=406");
+    expect(seenUrl).not.toContain("categoryId=abc");
+    expect(seenUrl).not.toContain("categoryId=12");
+    expect(seenUrl).not.toContain("categoryId=-5");
+  });
+
   it("rejects an unknown loader", async () => {
     const p = await loadPlugin(mcMock());
-    const res = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "bogus" } });
+    const res = p.http({ path: "/servers/5/catalog/search", pathParams: { id: "5" }, query: { loader: "bogus" } });
     expect(res.status).toBe(400);
     expect(res.json.code).toBe("INVALID_INPUT");
   });
@@ -169,7 +190,7 @@ describe("catalog search (CurseForge)", () => {
       return { statusCode: 200, body: jsonBytes(searchFixture(testModRecord)) };
     };
     const p = await loadPlugin(mock);
-    const res = p.http({ path: "/servers/5/modrinth/search", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    const res = p.http({ path: "/servers/5/catalog/search", pathParams: { id: "5" }, query: { loader: "fabric" } });
     expect(res.status).toBe(503);
     expect(res.json.code).toBe("SETUP_REQUIRED");
     expect(fetched).toBe(false);
@@ -189,12 +210,13 @@ describe("catalog tags and project (CurseForge)", () => {
       return { statusCode: 200, body: jsonBytes(cats) };
     };
     const p = await loadPlugin(mock);
-    const res = p.http({ path: "/servers/5/modrinth/tags/categories", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    const res = p.http({ path: "/servers/5/catalog/tags/categories", pathParams: { id: "5" }, query: { loader: "fabric" } });
     expect(res.status).toBe(200);
     expect(seenUrl).toContain(`${CF_BASE}/categories`);
     expect(seenUrl).toContain("gameId=432");
     expect(seenUrl).toContain("classId=6");
     expect(res.json).toHaveLength(1);
+    expect(res.json[0].id).toBe("423");
     expect(res.json[0].name).toBe("adventure");
     expect(res.json[0].header).toBe("categories");
     expect(res.json[0].project_type).toBe("mod");
@@ -207,7 +229,7 @@ describe("catalog tags and project (CurseForge)", () => {
     });
     const p = await loadPlugin(mock);
     const res = p.http({
-      path: "/servers/5/modrinth/projects/2002/versions",
+      path: "/servers/5/catalog/projects/2002/versions",
       pathParams: { id: "5", project: "2002" },
       query: { loader: "fabric", game_version: "1.20.1" },
     });
@@ -225,13 +247,14 @@ describe("catalog tags and project (CurseForge)", () => {
     expect(v.files[0].hashes.sha1).toBe(sha1(testMod.content));
   });
 
-  it("returns project details with gallery and website link", async () => {
+  it("returns project details with gallery, website link and plain-text body", async () => {
     const mock = mcMock();
     mock.fetchHandler = fetchRouter({
       [`${CF_BASE}/mods/2002`]: { body: jsonBytes({ data: { ...testModRecord, screenshots: [{ id: 7, title: "Shot", description: "", thumbnailUrl: "https://media.forgecdn.net/t.png", url: "https://media.forgecdn.net/s.png" }] } }) },
+      [`${CF_BASE}/mods/2002/description`]: { body: jsonBytes({ data: "<p>Long <b>body</b> &amp; more</p><script>alert(1)</script>" }) },
     });
     const p = await loadPlugin(mock);
-    const res = p.http({ path: "/servers/5/modrinth/projects", pathParams: { id: "5" }, query: { ids: ["2002"] } });
+    const res = p.http({ path: "/servers/5/catalog/projects", pathParams: { id: "5" }, query: { ids: ["2002"] } });
     expect(res.status).toBe(200);
     expect(res.json).toHaveLength(1);
     expect(res.json[0].id).toBe("2002");
@@ -240,6 +263,10 @@ describe("catalog tags and project (CurseForge)", () => {
     expect(res.json[0].license).toBeNull();
     expect(res.json[0].gallery[0].url).toBe("https://media.forgecdn.net/s.png");
     expect(res.json[0].website_url).toContain("curseforge.com/minecraft/mc-mods/testmod");
+    // Long description arrives as plain text: tags stripped, script gone.
+    expect(res.json[0].body).toBe("Long body & more");
+    expect(res.text).not.toContain("<script");
+    expect(res.text).not.toContain("alert(1)");
   });
 });
 

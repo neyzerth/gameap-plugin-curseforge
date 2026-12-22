@@ -1,5 +1,5 @@
-// Inline SVG icons for Modrinth mod categories, keyed by slug (ModrinthCategory.name).
-// Glyphs are the ones Modrinth uses in its own category filter. Each value is a complete
+// Inline SVG icons for catalogue categories, keyed by slug (CatalogCategory.name).
+// Glyphs are generic Lucide-style paths. Each value is a complete
 // <svg> string sized to fill its container (width/height 100%), so the caller controls the
 // pixel size via a wrapping element. stroke="currentColor" lets the icon inherit the themed
 // option/chip text color. These are static authored constants — safe to render via innerHTML.

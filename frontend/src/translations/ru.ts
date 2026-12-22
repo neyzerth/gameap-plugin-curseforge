@@ -1,6 +1,6 @@
 export default {
   tab_label: "CurseForge",
-  "abilities.manage": "Управление модами и плагинами Minecraft (Modrinth)",
+  "abilities.manage": "Управление модами и плагинами Minecraft (CurseForge)",
 
   settings_title: "Настройки CurseForge",
   settings_intro:
@@ -36,10 +36,10 @@ export default {
   not_supported: "Вкладка доступна только для серверов Minecraft и Hytale.",
   vanilla_title: "Загрузчик модов не настроен",
   vanilla_text:
-    "Сервер работает на «ванильном» Minecraft. Укажите загрузчик модов (Fabric, Forge, Paper и т.д.) в настройке «Mod» сервера, чтобы устанавливать контент из Modrinth.",
+    "Сервер работает на «ванильном» Minecraft. Укажите загрузчик модов (Fabric, Forge, Paper и т.д.) в настройке «Mod» сервера, чтобы устанавливать контент из CurseForge.",
 
   loading: "Загрузка…",
-  load_failed: "Не удалось загрузить данные Modrinth",
+  load_failed: "Не удалось загрузить данные CurseForge",
   retry: "Повторить",
   refresh: "Обновить",
 
@@ -51,7 +51,7 @@ export default {
   tab_catalog: "Каталог",
   tab_installed: "Установленные",
 
-  search_placeholder: "Поиск в Modrinth…",
+  search_placeholder: "Поиск в CurseForge…",
 
   filter_categories: "Категории",
   cat_adventure: "Приключения",
@@ -107,8 +107,9 @@ export default {
   details_followers: "Подписчики",
   details_updated: "Обновлён",
   details_categories: "Категории",
+  details_description: "Описание",
   details_gallery: "Галерея",
-  plugin_page: "Страница плагина",
+  plugin_page: "Страница CurseForge",
   type_mod: "Мод",
   type_plugin: "Плагин",
   type_datapack: "Набор данных",
@@ -145,5 +146,5 @@ export default {
   badge_disabled: "выключен",
   badge_update: "доступно обновление",
   badge_dependency: "зависимость",
-  unmanaged_note: "Файлов вне управления Modrinth в этой папке: :count.",
+  unmanaged_note: "Файлов вне управления CurseForge в этой папке: :count.",
 };

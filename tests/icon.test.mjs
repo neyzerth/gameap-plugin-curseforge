@@ -24,7 +24,7 @@ describe("icon proxy", () => {
     };
     const p = await loadPlugin(mock);
 
-    const first = p.http({ path: "/servers/5/modrinth/icon", pathParams: { id: "5" }, query: { url: ICON } });
+    const first = p.http({ path: "/servers/5/catalog/icon", pathParams: { id: "5" }, query: { url: ICON } });
     expect(first.status).toBe(200);
     expect(first.headers["Content-Type"]).toBe("image/jpeg");
     expect(first.headers["Cache-Control"]).toContain("max-age");
@@ -33,7 +33,7 @@ describe("icon proxy", () => {
     // The image CDN is public: the key must never leave towards it.
     expect(seenHeaders && seenHeaders["x-api-key"]).toBeUndefined();
 
-    const second = p.http({ path: "/servers/5/modrinth/icon", pathParams: { id: "5" }, query: { url: ICON } });
+    const second = p.http({ path: "/servers/5/catalog/icon", pathParams: { id: "5" }, query: { url: ICON } });
     expect(second.headers["X-Cache"]).toBe("HIT");
     expect(fetches).toBe(1);
   });
@@ -46,7 +46,7 @@ describe("icon proxy", () => {
       return { statusCode: 200, body: new Uint8Array(0) };
     };
     const p = await loadPlugin(mock);
-    const res = p.http({ path: "/servers/5/modrinth/icon", pathParams: { id: "5" }, query: { url: "https://evil.example.com/x.png" } });
+    const res = p.http({ path: "/servers/5/catalog/icon", pathParams: { id: "5" }, query: { url: "https://evil.example.com/x.png" } });
     expect(res.status).toBe(400);
     expect(res.json.code).toBe("INVALID_INPUT");
     expect(fetches).toBe(0);
@@ -56,7 +56,7 @@ describe("icon proxy", () => {
     const mock = mcMock();
     mock.fetchHandler = () => ({ statusCode: 200, body: new Uint8Array([1]) });
     const p = await loadPlugin(mock);
-    const png = p.http({ path: "/servers/5/modrinth/icon", pathParams: { id: "5" }, query: { url: "https://media.forgecdn.net/a/b.png" } });
+    const png = p.http({ path: "/servers/5/catalog/icon", pathParams: { id: "5" }, query: { url: "https://media.forgecdn.net/a/b.png" } });
     expect(png.headers["Content-Type"]).toBe("image/png");
   });
 
@@ -64,7 +64,7 @@ describe("icon proxy", () => {
     const mock = mcMock();
     mock.fetchHandler = () => ({ statusCode: 200, body: new Uint8Array([1]) });
     const p = await loadPlugin(mock);
-    const res = p.http({ path: "/servers/5/modrinth/icon", pathParams: { id: "5" }, query: { url: "https://www.forgecdn.net/a/b.png" } });
+    const res = p.http({ path: "/servers/5/catalog/icon", pathParams: { id: "5" }, query: { url: "https://www.forgecdn.net/a/b.png" } });
     expect(res.status).toBe(200);
   });
 });

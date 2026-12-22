@@ -77,18 +77,18 @@ class RouteDef {
 }
 
 // Literal-segment routes precede parameterised ones with the same shape. All routes
-// require an admin session except the icon proxy, which serves public Modrinth CDN
+// require an admin session except the icon proxy, which serves public ForgeCDN
 // images: an <img> tag cannot send the Authorization header, so it must be reachable
 // unauthenticated (its URL is validated to forgecdn.net, so it is not an open proxy).
 const ROUTES: RouteDef[] = [
   new RouteDef(RouteId.State, "GET", "/servers/{id}/state", "Loader detection and installed summary"),
-  new RouteDef(RouteId.Search, "GET", "/servers/{id}/modrinth/search", "Search the CurseForge catalogue"),
-  new RouteDef(RouteId.Projects, "GET", "/servers/{id}/modrinth/projects", "Bulk project lookup by ids"),
-  new RouteDef(RouteId.Icon, "GET", "/servers/{id}/modrinth/icon", "Proxy and cache a ForgeCDN icon image", false, false),
-  new RouteDef(RouteId.TagGameVersions, "GET", "/servers/{id}/modrinth/tags/game-versions", "Minecraft versions"),
-  new RouteDef(RouteId.TagLoaders, "GET", "/servers/{id}/modrinth/tags/loaders", "Game loaders"),
-  new RouteDef(RouteId.TagCategories, "GET", "/servers/{id}/modrinth/tags/categories", "CurseForge categories"),
-  new RouteDef(RouteId.Versions, "GET", "/servers/{id}/modrinth/projects/{project}/versions", "Compatible versions of a project"),
+  new RouteDef(RouteId.Search, "GET", "/servers/{id}/catalog/search", "Search the CurseForge catalogue"),
+  new RouteDef(RouteId.Projects, "GET", "/servers/{id}/catalog/projects", "Bulk project lookup by ids"),
+  new RouteDef(RouteId.Icon, "GET", "/servers/{id}/catalog/icon", "Proxy and cache a ForgeCDN icon image", false, false),
+  new RouteDef(RouteId.TagGameVersions, "GET", "/servers/{id}/catalog/tags/game-versions", "Minecraft versions"),
+  new RouteDef(RouteId.TagLoaders, "GET", "/servers/{id}/catalog/tags/loaders", "Game loaders"),
+  new RouteDef(RouteId.TagCategories, "GET", "/servers/{id}/catalog/tags/categories", "CurseForge categories"),
+  new RouteDef(RouteId.Versions, "GET", "/servers/{id}/catalog/projects/{project}/versions", "Compatible versions of a project"),
   new RouteDef(RouteId.Installed, "GET", "/servers/{id}/mods", "Installed mods reconciled with disk"),
   new RouteDef(RouteId.PreviewInstall, "POST", "/servers/{id}/mods/preview-install", "Resolve dependencies before install"),
   new RouteDef(RouteId.Install, "POST", "/servers/{id}/mods/install", "Install a mod and optional dependencies"),

@@ -51,7 +51,7 @@ import { usePluginTrans } from "@gameap/plugin-sdk";
 import { search, getCategories, iconProxyUrl, apiErrorMessage } from "../api/plugin";
 import { formatNumber, timeAgo, categoryLabel } from "../lib/format";
 import { categoryIconSvg } from "../lib/categoryIcons";
-import type { ModrinthHit } from "../types";
+import type { CatalogHit } from "../types";
 
 const props = defineProps<{
     pluginId: string;
@@ -64,7 +64,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: "install", projectId: string, versionId?: string): void;
     (e: "open-versions", projectId: string, installedVersionId: string, name: string): void;
-    (e: "open-details", hit: ModrinthHit): void;
+    (e: "open-details", hit: CatalogHit): void;
 }>();
 
 const { trans } = usePluginTrans();
@@ -79,13 +79,13 @@ const query = ref("");
 const sortIndex = ref("relevance");
 const page = ref(1);
 const loading = ref(false);
-const hits = ref<ModrinthHit[]>([]);
+const hits = ref<CatalogHit[]>([]);
 const totalHits = ref(0);
 const selectedCategories = ref<string[]>([]);
 const categoryOptions = ref<{ label: string; value: string }[]>([]);
 let debounce = 0;
 
-// Category select rendering: show each category's Modrinth icon before its label, both in the
+// Category select rendering: show each category's icon before its label, both in the
 // dropdown rows (render-label) and on the selected chips (render-tag). Icons are static SVG
 // strings injected via innerHTML; the wrapping span fixes the pixel size and shrink-0 keeps it
 // from squishing in the flex row.
@@ -135,8 +135,8 @@ function setSort(index: string): void {
     reload();
 }
 
-// Sortable column header. Modrinth sorts one direction per index, so a click just activates
-// that index (descending); clicking the active column again clears back to relevance.
+// Sortable column header. The backend maps each index to one CurseForge sortField/direction,
+// so a click just activates that index; clicking the active column again clears back to relevance.
 // naive-ui accepts a function `title`, used here to mark the active column with a caret.
 function sortableHeader(labelKey: string, index: string) {
     return () =>
@@ -158,7 +158,7 @@ const columns = computed(() => [
         title: "",
         key: "icon",
         width: 56,
-        render(row: ModrinthHit) {
+        render(row: CatalogHit) {
             return h("img", {
                 src: iconProxyUrl(props.pluginId, props.serverId, row.icon_url),
                 width: 40,
@@ -177,7 +177,7 @@ const columns = computed(() => [
     {
         title: trans("col_name"),
         key: "title",
-        render(row: ModrinthHit) {
+        render(row: CatalogHit) {
             return h("div", { class: "flex flex-col min-w-0" }, [
                 h(
                     "a",
@@ -208,7 +208,7 @@ const columns = computed(() => [
         title: sortableHeader("col_downloads", "downloads"),
         key: "downloads",
         width: 110,
-        render(row: ModrinthHit) {
+        render(row: CatalogHit) {
             return h("span", { class: "inline-flex items-center gap-1 text-stone-600 dark:text-stone-300" }, [
                 h(GIcon, { name: "download", size: "sm", class: "text-stone-400" }),
                 formatNumber(row.downloads),
@@ -216,21 +216,10 @@ const columns = computed(() => [
         },
     },
     {
-        title: sortableHeader("col_followers", "follows"),
-        key: "follows",
-        width: 110,
-        render(row: ModrinthHit) {
-            return h("span", { class: "inline-flex items-center gap-1 text-stone-600 dark:text-stone-300" }, [
-                h(GIcon, { name: "heart", size: "sm", class: "text-stone-400" }),
-                formatNumber(row.follows),
-            ]);
-        },
-    },
-    {
         title: sortableHeader("col_updated", "updated"),
         key: "date_modified",
         width: 130,
-        render(row: ModrinthHit) {
+        render(row: CatalogHit) {
             return h("span", { class: "text-stone-500 dark:text-stone-400 text-sm" }, timeAgo(row.date_modified));
         },
     },
@@ -238,7 +227,7 @@ const columns = computed(() => [
         title: trans("col_actions"),
         key: "actions",
         width: 210,
-        render(row: ModrinthHit) {
+        render(row: CatalogHit) {
             if (installedSet.value.has(row.project_id)) {
                 return h(
                     GButton,
@@ -285,7 +274,7 @@ async function reload(): Promise<void> {
             offset: (page.value - 1) * LIMIT,
             limit: LIMIT,
             index: sortIndex.value,
-            categories: selectedCategories.value.length ? selectedCategories.value : undefined,
+            category_id: selectedCategories.value.length ? selectedCategories.value : undefined,
         });
         hits.value = res.hits || [];
         totalHits.value = res.total_hits || 0;
@@ -302,10 +291,10 @@ async function reload(): Promise<void> {
 
 async function loadCategories(): Promise<void> {
     try {
-        const cats = await getCategories(props.pluginId, props.serverId);
+        const cats = await getCategories(props.pluginId, props.serverId, props.loader);
         categoryOptions.value = cats
             .filter((c) => c.header === "categories" && c.project_type === "mod")
-            .map((c) => ({ value: c.name, label: categoryLabel(c.name, trans) }))
+            .map((c) => ({ value: c.id || c.name, label: categoryLabel(c.name, trans) }))
             .sort((a, b) => a.label.localeCompare(b.label));
     } catch {
         // The catalogue still works without the category filter; ignore load errors.

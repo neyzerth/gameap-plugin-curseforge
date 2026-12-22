@@ -1,6 +1,6 @@
 export default {
   tab_label: "CurseForge",
-  "abilities.manage": "Manage Minecraft mods and plugins (Modrinth)",
+  "abilities.manage": "Manage Minecraft mods and plugins (CurseForge)",
 
   settings_title: "CurseForge Config",
   settings_intro:
@@ -36,10 +36,10 @@ export default {
   not_supported: "This tab is available only for Minecraft and Hytale servers.",
   vanilla_title: "No mod loader configured",
   vanilla_text:
-    "This server runs vanilla Minecraft. Install a mod loader (Fabric, Forge, Paper, …) via the server's Mod setting to browse and install content from Modrinth.",
+    "This server runs vanilla Minecraft. Install a mod loader (Fabric, Forge, Paper, …) via the server's Mod setting to browse and install content from CurseForge.",
 
   loading: "Loading…",
-  load_failed: "Failed to load Modrinth data",
+  load_failed: "Failed to load CurseForge data",
   retry: "Retry",
   refresh: "Refresh",
 
@@ -51,7 +51,7 @@ export default {
   tab_catalog: "Catalog",
   tab_installed: "Installed",
 
-  search_placeholder: "Search Modrinth…",
+  search_placeholder: "Search CurseForge…",
 
   filter_categories: "Categories",
   cat_adventure: "Adventure",
@@ -76,7 +76,6 @@ export default {
 
   col_name: "Name",
   col_downloads: "Downloads",
-  col_followers: "Followers",
   col_updated: "Updated",
   col_version: "Version",
   col_status: "Status",
@@ -102,13 +101,12 @@ export default {
 
   details_author: "Author",
   details_type: "Type",
-  details_license: "License",
   details_downloads: "Downloads",
-  details_followers: "Followers",
   details_updated: "Updated",
   details_categories: "Categories",
+  details_description: "Description",
   details_gallery: "Gallery",
-  plugin_page: "Plugin page",
+  plugin_page: "CurseForge page",
   type_mod: "Mod",
   type_plugin: "Plugin",
   type_datapack: "Data pack",
@@ -145,5 +143,5 @@ export default {
   badge_disabled: "disabled",
   badge_update: "update available",
   badge_dependency: "dependency",
-  unmanaged_note: ":count unmanaged file(s) in this folder are not tracked by Modrinth.",
+  unmanaged_note: ":count unmanaged file(s) in this folder are not tracked by CurseForge.",
 };

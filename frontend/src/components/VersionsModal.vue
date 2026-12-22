@@ -74,7 +74,7 @@ import { NSpin, NTag, NEmpty } from "naive-ui";
 import { usePluginTrans } from "@gameap/plugin-sdk";
 import { getVersions, apiErrorMessage } from "../api/plugin";
 import { formatNumber, timeAgo } from "../lib/format";
-import type { ModrinthVersion, ModrinthDependency } from "../types";
+import type { CatalogVersion, CatalogDependency } from "../types";
 
 const props = defineProps<{
     show: boolean;
@@ -94,7 +94,7 @@ const emit = defineEmits<{
 
 const { trans } = usePluginTrans();
 const loading = ref(false);
-const versions = ref<ModrinthVersion[]>([]);
+const versions = ref<CatalogVersion[]>([]);
 
 const displayName = computed(() => props.name || props.project);
 
@@ -110,13 +110,13 @@ function typeLabel(t: string): string {
     if (t === "alpha") return trans("version_type_alpha");
     return t;
 }
-function requiredDeps(v: ModrinthVersion): ModrinthDependency[] {
+function requiredDeps(v: CatalogVersion): CatalogDependency[] {
     return (v.dependencies || []).filter((d) => d.dependency_type === "required");
 }
-function optionalDeps(v: ModrinthVersion): ModrinthDependency[] {
+function optionalDeps(v: CatalogVersion): CatalogDependency[] {
     return (v.dependencies || []).filter((d) => d.dependency_type === "optional");
 }
-function depLabel(d: ModrinthDependency): string {
+function depLabel(d: CatalogDependency): string {
     return d.project_id || d.file_name || "?";
 }
 

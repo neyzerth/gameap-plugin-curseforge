@@ -17,8 +17,8 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <h2 class="text-xl font-bold text-stone-800 dark:text-stone-100">{{ displayName }}</h2>
                         <a
-                            v-if="websiteUrl || modrinthUrl"
-                            :href="websiteUrl || modrinthUrl"
+                            v-if="websiteUrl"
+                            :href="websiteUrl"
                             target="_blank"
                             rel="noopener"
                             class="text-blue-500 hover:text-blue-600"
@@ -77,22 +77,10 @@
                     <span class="text-xs text-stone-500">{{ trans('details_type') }}</span>
                 </div>
 
-                <div v-if="licenseName" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="scale-balanced" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ licenseName }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_license') }}</span>
-                </div>
-
                 <div v-if="project" class="flex flex-col items-center text-center px-4">
                     <GIcon name="download" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
                     <span class="text-sm font-medium whitespace-nowrap">{{ formatNumber(project.downloads) }}</span>
                     <span class="text-xs text-stone-500">{{ trans('details_downloads') }}</span>
-                </div>
-
-                <div v-if="project" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="heart" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ formatNumber(project.followers) }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_followers') }}</span>
                 </div>
 
                 <div v-if="updatedDate" class="flex flex-col items-center text-center px-4">
@@ -102,8 +90,8 @@
                 </div>
 
                 <a
-                    v-if="websiteUrl || modrinthUrl"
-                    :href="websiteUrl || modrinthUrl"
+                    v-if="websiteUrl"
+                    :href="websiteUrl"
                     target="_blank"
                     rel="noopener"
                     class="flex flex-col items-center text-center px-4 hover:text-blue-500 transition-colors"
@@ -111,6 +99,13 @@
                     <GIcon name="external-link" class="text-xl text-blue-500 mb-1" />
                     <span class="text-sm font-medium text-blue-500">{{ trans('plugin_page') }}</span>
                 </a>
+            </div>
+
+            <div v-if="bodyText" class="mb-4">
+                <h3 class="font-semibold mb-2 text-sm text-stone-700 dark:text-stone-200">{{ trans('details_description') }}</h3>
+                <div class="text-sm text-stone-600 dark:text-stone-300 whitespace-pre-wrap max-h-[40vh] overflow-y-auto border border-stone-100 dark:border-stone-800 rounded p-3">
+                    {{ bodyText }}
+                </div>
             </div>
 
             <div v-if="gallery.length">
@@ -138,7 +133,7 @@ import { NSpin } from "naive-ui";
 import { usePluginTrans } from "@gameap/plugin-sdk";
 import { getProject, iconProxyUrl, apiErrorMessage } from "../api/plugin";
 import { formatNumber, formatDate, categoryLabel } from "../lib/format";
-import type { ModrinthProject, ModrinthGalleryImage } from "../types";
+import type { CatalogProject, CatalogGalleryImage } from "../types";
 
 const props = defineProps<{
     show: boolean;
@@ -177,14 +172,17 @@ const GALLERY_STYLE =
 const KNOWN_TYPES = ["mod", "plugin", "datapack", "shader", "resourcepack", "modpack"];
 
 const loading = ref(false);
-const project = ref<ModrinthProject | null>(null);
+const project = ref<CatalogProject | null>(null);
 const iconFailed = ref(false);
 
 const displayName = computed(() => project.value?.title || props.title || props.projectId);
 const summary = computed(() => project.value?.description || "");
-const authorName = computed(() => props.author || "");
+// Long description: plain text (the backend strips author HTML), rendered as
+// text only. Never v-html — CurseForge bodies are author-supplied markup.
+const bodyText = computed(() => project.value?.body || "");
+const authorName = computed(() => props.author || project.value?.team || "");
 const categories = computed(() => project.value?.categories || []);
-const gallery = computed<ModrinthGalleryImage[]>(() => project.value?.gallery || []);
+const gallery = computed<CatalogGalleryImage[]>(() => project.value?.gallery || []);
 const installed = computed(() => props.installed === true);
 
 const effectiveType = computed(() => project.value?.project_type || props.projectType || "");
@@ -196,34 +194,17 @@ const typeLabel = computed(() => {
     return KNOWN_TYPES.indexOf(t) >= 0 ? trans(`type_${t}`) : t;
 });
 
-const licenseName = computed(() => {
-    const lic = project.value?.license;
-    if (!lic) {
-        return "";
-    }
-    return lic.id || lic.name || "";
-});
-
 const updatedDate = computed(() => formatDate(project.value?.updated));
-
-const modrinthUrl = computed(() => {
-    const type = effectiveType.value;
-    const slug = project.value?.slug || props.slug || props.projectId;
-    if (!type || !slug) {
-        return "";
-    }
-    return `https://modrinth.com/${type}/${slug}`;
-});
 
 const websiteUrl = computed(() => project.value?.website_url || "");
 
 const iconSrc = computed(() => iconProxyUrl(props.pluginId, props.serverId, project.value?.icon_url || props.iconUrl));
 
 const hasStats = computed(
-    () => !!(authorName.value || typeLabel.value || licenseName.value || project.value || updatedDate.value || modrinthUrl.value)
+    () => !!(authorName.value || typeLabel.value || project.value || updatedDate.value || websiteUrl.value)
 );
 
-function galleryThumb(img: ModrinthGalleryImage): string {
+function galleryThumb(img: CatalogGalleryImage): string {
     return iconProxyUrl(props.pluginId, props.serverId, img.url);
 }
 

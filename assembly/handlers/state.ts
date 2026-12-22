@@ -55,7 +55,7 @@ function writeLoader(w: JsonWriter, spec: CfLoaderSpec, gameId: i32): void {
   w.str(spec.classId == 5 ? "plugin" : "mod");
   w.key("folder");
   w.str(spec.folder);
-  w.key("modrinth_loaders");
+  w.key("cf_loaders");
   w.beginArr();
   for (let i = 0; i < spec.loaderNames.length; i++) {
     w.str(spec.loaderNames[i]);
@@ -67,12 +67,6 @@ function writeLoader(w: JsonWriter, spec: CfLoaderSpec, gameId: i32): void {
   w.int(spec.classId);
   w.key("mod_loader_type");
   w.int(spec.modLoaderType);
-  w.key("game_versions");
-  w.beginArr();
-  for (let i = 0; i < spec.loaderNames.length; i++) {
-    w.str(spec.loaderNames[i]);
-  }
-  w.endArr();
   w.endObj();
 }
 

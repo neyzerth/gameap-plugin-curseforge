@@ -171,6 +171,25 @@ export function modsSearchUrl(
   return url;
 }
 
+export function modsSearchUrlWithCategories(
+  gameId: i32,
+  classId: i32,
+  gameVersion: string,
+  modLoaderType: i32,
+  query: string,
+  sortField: i32,
+  sortOrderDesc: bool,
+  index: i32,
+  pageSize: i32,
+  categoryIds: i32[]
+): string {
+  let url = modsSearchUrl(gameId, classId, gameVersion, modLoaderType, query, sortField, sortOrderDesc, index, pageSize);
+  for (let i = 0; i < categoryIds.length; i++) {
+    url += "&categoryId=" + categoryIds[i].toString();
+  }
+  return url;
+}
+
 export function modUrl(modId: string): string {
   return CF_BASE + "/mods/" + encodeComponent(modId);
 }
@@ -233,6 +252,8 @@ export function fingerprintsUrl(gameId: i32): string {
 
 // --- typed fetches ----------------------------------------------------------
 
+// Typed search. `categoryIds` are CurseForge numeric category ids; an empty
+// array leaves the search unfiltered.
 export function getSearch(
   gameId: i32,
   classId: i32,
@@ -242,9 +263,10 @@ export function getSearch(
   sortField: i32,
   sortOrderDesc: bool,
   index: i32,
-  pageSize: i32
+  pageSize: i32,
+  categoryIds: i32[] = []
 ): CfSearchResult | null {
-  const url = modsSearchUrl(gameId, classId, gameVersion, modLoaderType, query, sortField, sortOrderDesc, index, pageSize);
+  const url = modsSearchUrlWithCategories(gameId, classId, gameVersion, modLoaderType, query, sortField, sortOrderDesc, index, pageSize, categoryIds);
   const r = cfGet(url, TTL_SEARCH);
   if (!r.ok()) {
     return null;

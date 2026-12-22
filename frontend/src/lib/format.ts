@@ -39,7 +39,7 @@ export function formatDate(input: string | number | undefined | null): string {
   return new Date(ms).toLocaleDateString();
 }
 
-// Modrinth content-category slugs (project_type=mod, header=categories). This taxonomy is
+// Content-category slugs with localized labels below (cat_<slug>). This taxonomy is
 // shared by plugins too, so the same set applies to both mod and plugin servers. Slugs here
 // have localized labels (cat_<slug>); any other slug falls back to a prettified form.
 export const KNOWN_CATEGORIES = [

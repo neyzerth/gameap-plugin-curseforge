@@ -23,6 +23,7 @@ import {
   resolveCfLoader,
 } from "./curseforge/loaders";
 import { resolveGame, isSupportedGame } from "./catalog/games";
+import { stripHtmlToText } from "./core/htmltext";
 
 // __test_sha1(ptr,size) -> packed hex string of the sha1 of the input bytes.
 export function __test_sha1(ptr: u32, size: u32): u64 {
@@ -214,4 +215,10 @@ export function __test_cf_game(ptr: u32, size: u32): u64 {
   }
   w.endObj();
   return packOwned(w.toBytes());
+}
+
+// __test_html_text(ptr,size) -> packed plain text with author HTML stripped.
+export function __test_html_text(ptr: u32, size: u32): u64 {
+  const html = String.UTF8.decode(viewBytes(ptr, size).slice().buffer);
+  return packOwned(Uint8Array.wrap(String.UTF8.encode(stripHtmlToText(html))));
 }

@@ -136,7 +136,7 @@ import VersionsModal from "./VersionsModal.vue";
 import DepsConfirmModal from "./DepsConfirmModal.vue";
 import ProjectDetailsModal from "./ProjectDetailsModal.vue";
 import { getState, getServerDetails, getInstalled, uninstall, apiErrorMessage, type InstallBody } from "../api/plugin";
-import type { ServerTabProps, StateResponse, ModrinthHit, InstalledMod } from "../types";
+import type { ServerTabProps, StateResponse, CatalogHit, InstalledMod } from "../types";
 
 interface DetailsCtx {
     projectId: string;
@@ -297,7 +297,7 @@ function onOpenVersions(projectId: string, installedVersionId: string, name: str
     versionsOpen.value = true;
 }
 
-function onOpenDetailsFromCatalog(hit: ModrinthHit): void {
+function onOpenDetailsFromCatalog(hit: CatalogHit): void {
     detailsCtx.value = {
         projectId: hit.project_id,
         title: hit.title,

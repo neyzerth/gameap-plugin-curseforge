@@ -19,14 +19,18 @@ import {
   listFiles,
   mapUpstream,
   categoriesUrl,
+  descriptionUrl,
   TTL_CATEGORIES,
+  TTL_MOD,
 } from "../curseforge/client";
+import { parseJson } from "../json/parser";
 import { fetch } from "../host/http";
 import { cacheGet, cacheSet } from "../host/cache";
 import { sha1Hex } from "../core/sha1";
 import { parseCategoriesBytes } from "../curseforge/parse";
 import { hasApiKey } from "../settings";
 import { isValidProjectRef } from "../core/paths";
+import { stripHtmlToText } from "../core/htmltext";
 
 const CATALOGUE_TTL: i64 = 1800;
 const ICON_TTL: i64 = 86400;
@@ -37,6 +41,24 @@ function requireApiKey(): bool {
     return false;
   }
   return true;
+}
+
+// Long description as plain text (see core/htmltext.ts). Best-effort: any
+// upstream failure yields "" and the modal falls back to the summary.
+function fetchDescriptionText(modId: string): string {
+  const r = cfGet(descriptionUrl(modId), TTL_MOD);
+  if (!r.ok()) {
+    return "";
+  }
+  const v = parseJson(r.body);
+  if (v === null) {
+    return "";
+  }
+  const data = v.get("data");
+  if (data !== null && data.isStr()) {
+    return stripHtmlToText(data.str);
+  }
+  return "";
 }
 
 function clampInt(raw: string, def: i32, min: i32, max: i32): i32 {
@@ -65,7 +87,7 @@ function clampInt(raw: string, def: i32, min: i32, max: i32): i32 {
 }
 
 // Frontend sort values -> CurseForge sortField (docs/CF-API-NOTAS.md:
-// 1 Featured, 2 Popularity, 3 LastUpdated, 6 TotalDownloads).
+// 1 Featured, 2 Popularity, 3 LastUpdated, 4 Name, 6 TotalDownloads).
 function normalizeSort(raw: string): i32 {
   if (raw == "downloads") {
     return 6;
@@ -73,12 +95,33 @@ function normalizeSort(raw: string): i32 {
   if (raw == "updated" || raw == "newest") {
     return 3;
   }
-  // "follows" has no CurseForge equivalent; fall back to popularity.
+  if (raw == "name") {
+    return 4;
+  }
   return 2;
 }
 
 function sortDesc(raw: string): bool {
   return raw != "name";
+}
+
+// Parse a clamped non-negative integer without accepting junk ("12x" -> -1).
+function parseNonNegativeInt(raw: string): i32 {
+  if (raw.length == 0) {
+    return -1;
+  }
+  let v: i32 = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c < 0x30 || c > 0x39) {
+      return -1;
+    }
+    v = v * 10 + (c - 0x30);
+    if (v > 100_000_000) {
+      return -1;
+    }
+  }
+  return v;
 }
 
 function projectTypeOf(classId: i32): string {
@@ -101,8 +144,6 @@ function writeHit(w: JsonWriter, m: CfMod): void {
   w.str(m.authorName());
   w.key("downloads");
   w.uint(m.downloadCount);
-  w.key("follows");
-  w.uint(0);
   w.key("icon_url");
   w.str(m.logoThumbnailUrl);
   w.key("date_modified");
@@ -139,8 +180,10 @@ function writeSearch(w: JsonWriter, r: CfSearchResult, offset: i32, limit: i32):
 }
 
 // Full project object for the details modal. `followers`/`license` have no
-// CurseForge source: 0 / null, which the modal renders as hidden values.
-function writeProject(w: JsonWriter, m: CfMod): void {
+// CurseForge source: 0 / null, which the modal hides. `body` is the long
+// description fetched from /mods/{id}/description, already stripped to
+// plain text server-side (author HTML never reaches the frontend as HTML).
+function writeProject(w: JsonWriter, m: CfMod, body: string): void {
   w.beginObj();
   w.key("id");
   w.str(m.id);
@@ -151,7 +194,7 @@ function writeProject(w: JsonWriter, m: CfMod): void {
   w.key("description");
   w.str(m.summary);
   w.key("body");
-  w.str("");
+  w.str(body);
   w.key("icon_url");
   w.str(m.logoThumbnailUrl);
   w.key("project_type");
@@ -309,14 +352,14 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
   const limit = clampInt(queryFirst(req, "limit"), 20, 1, 50);
   const sort = queryFirst(req, "index");
 
-  // Category names ride along only to keep the request shape stable: the
-  // CurseForge search filters by numeric categoryId, which the frontend's
-  // slug names cannot supply. They are accepted and ignored for now.
-  const rawCats = queryAll(req, "categories");
-  const categories = new Array<string>();
-  for (let i = 0; i < rawCats.length && categories.length < 25; i++) {
-    if (isValidProjectRef(rawCats[i])) {
-      categories.push(rawCats[i]);
+  // Category filter: numeric CurseForge category ids (`category_id`, up to
+  // 10 like the API allows). Anything else is ignored, never embedded.
+  const rawCatIds = queryAll(req, "category_id");
+  const categoryIds = new Array<i32>();
+  for (let i = 0; i < rawCatIds.length && categoryIds.length < 10; i++) {
+    const v = parseNonNegativeInt(rawCatIds[i]);
+    if (v > 0) {
+      categoryIds.push(v);
     }
   }
 
@@ -329,7 +372,8 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
     normalizeSort(sort),
     sortDesc(sort),
     offset,
-    limit
+    limit,
+    categoryIds
   );
   if (result === null) {
     ErrBox.set(502, "UPSTREAM_ERROR", "CurseForge search failed");
@@ -360,7 +404,7 @@ export function handleProjects(req: HTTPRequest, params: Map<string, string>): H
   for (let i = 0; i < ids.length; i++) {
     const m = getMod(ids[i]);
     if (m !== null) {
-      writeProject(w, m);
+      writeProject(w, m, fetchDescriptionText(ids[i]));
     }
   }
   w.endArr();
@@ -448,6 +492,8 @@ function tagResponse(req: HTTPRequest, params: Map<string, string>, tag: string)
           continue;
         }
         w.beginObj();
+        w.key("id");
+        w.str(c.id.toString());
         w.key("icon");
         w.str(c.iconUrl);
         w.key("name");

@@ -1,5 +1,6 @@
-// Shapes exchanged with the plugin backend. Catalogue responses keep the
-// frontend contract; the backend maps CurseForge onto these shapes.
+// Shapes exchanged with the plugin backend. The backend maps CurseForge
+// responses onto these shapes, so the frontend never sees the wire format
+// of either catalogue.
 
 export interface ServerTabProps {
   serverId: number;
@@ -22,11 +23,11 @@ export interface LoaderInfo {
   supported: boolean;
   project_type: string;
   folder: string;
-  modrinth_loaders: string[];
+  /** Loader names as CurseForge spells them in file gameVersions (e.g. "NeoForge"). */
+  cf_loaders: string[];
   cf_game_id?: number;
   cf_class_id?: number;
   mod_loader_type?: number;
-  game_versions?: string[];
 }
 
 export interface StateResponse {
@@ -53,35 +54,37 @@ export interface VerifyResponse {
   status: "ok" | "invalid_key" | "upstream_error" | "unreachable";
 }
 
-export interface ModrinthHit {
+export interface CatalogHit {
   project_id: string;
   slug: string;
   title: string;
   description: string;
   author: string;
   downloads: number;
-  follows?: number;
   icon_url: string;
   date_modified: string;
   project_type: string;
   categories?: string[];
+  website_url?: string;
 }
 
 export interface SearchResponse {
-  hits: ModrinthHit[];
+  hits: CatalogHit[];
   total_hits: number;
   offset: number;
   limit: number;
 }
 
-export interface ModrinthCategory {
+export interface CatalogCategory {
+  /** Numeric CurseForge category id (stringified). Sent back as `category_id`. */
+  id?: string;
   icon: string;
   name: string;
   project_type: string;
   header: string;
 }
 
-export interface ModrinthGalleryImage {
+export interface CatalogGalleryImage {
   url: string;
   featured?: boolean;
   title?: string;
@@ -89,28 +92,28 @@ export interface ModrinthGalleryImage {
   ordering?: number;
 }
 
-export interface ModrinthLicense {
+export interface CatalogLicense {
   id: string;
   name?: string;
   url?: string | null;
 }
 
-// Full project object from the backend (CurseForge data mapped onto the
-// shape the details modal renders). Only the fields the modal renders are
-// modelled here.
-export interface ModrinthProject {
+// Full project object the details modal renders. CurseForge has no
+// followers/license, so those stay 0/null and the modal hides them.
+export interface CatalogProject {
   id: string;
   slug: string;
   title: string;
   description: string;
+  /** Long description (plain text; any HTML stripped server-side). */
   body?: string;
   icon_url?: string | null;
   project_type: string;
   categories?: string[];
   downloads: number;
   followers: number;
-  license?: ModrinthLicense | null;
-  gallery?: ModrinthGalleryImage[];
+  license?: CatalogLicense | null;
+  gallery?: CatalogGalleryImage[];
   source_url?: string | null;
   issues_url?: string | null;
   wiki_url?: string | null;
@@ -120,14 +123,14 @@ export interface ModrinthProject {
   updated?: string;
 }
 
-export interface ModrinthDependency {
+export interface CatalogDependency {
   project_id: string | null;
   version_id: string | null;
   file_name: string | null;
   dependency_type: string;
 }
 
-export interface ModrinthVersion {
+export interface CatalogVersion {
   id: string;
   project_id: string;
   name: string;
@@ -139,7 +142,7 @@ export interface ModrinthVersion {
   date_published: string;
   changelog?: string;
   featured?: boolean;
-  dependencies: ModrinthDependency[];
+  dependencies: CatalogDependency[];
   files: Array<{ url: string; filename: string; primary: boolean; size: number }>;
 }
 

@@ -174,6 +174,11 @@ export async function loadPlugin(mock = new HostMock()) {
     return JSON.parse(new TextDecoder().decode(res.bytes));
   }
 
+  function testHtmlText(html) {
+    const res = callRaw("__test_html_text", new TextEncoder().encode(html));
+    return new TextDecoder().decode(res.bytes);
+  }
+
   return {
     mock,
     instance,
@@ -189,6 +194,7 @@ export async function loadPlugin(mock = new HostMock()) {
     testCfParse,
     testCfLoader,
     testCfGame,
+    testHtmlText,
     callRaw,
   };
 }
