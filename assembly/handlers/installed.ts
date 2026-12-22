@@ -46,9 +46,11 @@ const MAX_IDENTIFY_SIZE: u64 = 64 << 20;
 // counting only successes let 14 negative-cache misses blow the host
 // deadline before the cap ever fired.
 const MAX_ADOPT_PER_CALL: i32 = 4;
-// Reserve kept after each unit of work: one window download + one
-// fingerprint POST can each take seconds on a slow node/CurseForge.
-const IDENTIFY_RESERVE_MS: i64 = 4000;
+// Reserve kept after each unit of work: one window download plus the
+// fingerprint POST (5s timeout, curseforge/client.ts) can each take
+// seconds on a slow node/CurseForge. tryIdentify re-checks this before
+// the POST as well, and adoptPending re-checks it before every getMod.
+const IDENTIFY_RESERVE_MS: i64 = 6_000;
 // Bytes processed before re-checking the budget inside a pass. Hashing is
 // pure CPU on this side, so a single 8MB window of count/hash/sha1 must
 // not be able to blow the deadline between checks (0.5.1 did: the checks
@@ -125,7 +127,15 @@ export function handleInstalled(req: HTTPRequest, params: Map<string, string>): 
   // deadline: the budget constructor defaults to 22s, too close when node
   // I/O and CurseForge each take seconds — a timeout disables the whole
   // plugin until reload, API key settings included.
-  const budget = new Budget(12_000);
+  //
+  // 0.5.4 narrows this further (12s -> 9s) and reserves more per unit of
+  // work: a single host fetch can still consume the whole 20s API timeout
+  // inside the budget window (tryIdentify only re-checked the budget
+  // *before* the POST, and adoptPending's getMod calls were unchecked),
+  // which is how /mods kept blowing the 30s guest deadline on server 10
+  // even with the attempt cap. The reserve now covers the fingerprint
+  // POST timeout (5s, see curseforge/client.ts) plus a window download.
+  const budget = new Budget(9_000);
   const ctx = ServerCtx.resolve(pathParam(params, "id"), true);
   if (ctx === null) {
     return null;
@@ -275,7 +285,7 @@ function identifyUnmanaged(
     }
   }
 
-  adoptPending(ctx, spec, installed, pending, out);
+  adoptPending(ctx, spec, installed, pending, out, budget);
 }
 
 // Read one unmanaged file window-by-window, fingerprint it (two passes:
@@ -317,6 +327,13 @@ function tryIdentify(
   }
   const fp = fpResult.fingerprint;
   const sha1 = fpResult.sha1;
+  // Re-check right before the network call: hashing above can take seconds
+  // of pure guest CPU, and the POST itself may take up to its 5s timeout.
+  // Spending the reserve inside this call is what let /mods reach the
+  // host's 30s deadline while the budget still said "ok" at entry.
+  if (!budget.allow(IDENTIFY_RESERVE_MS)) {
+    return null;
+  }
   const match = matchByFingerprint(game.cfGameId, fp);
   if (match === null || match.file === null) {
     cacheSet(negKey, marker(), NEG_TTL_SECONDS);
@@ -439,7 +456,8 @@ function adoptPending(
   spec: CfLoaderSpec,
   installed: InstalledMod[],
   pending: PendingAdopt[],
-  out: UnmanagedFile[]
+  out: UnmanagedFile[],
+  budget: Budget
 ): void {
   if (pending.length == 0) {
     return;
@@ -449,6 +467,13 @@ function adoptPending(
   for (let i = 0; i < pending.length; i++) {
     const p = pending[i];
     const f = p.file;
+    // getMod is a host fetch with the full API timeout behind it; never
+    // start one without budget left, or this loop alone can blow the
+    // guest deadline after identification already succeeded.
+    if (!budget.allow(IDENTIFY_RESERVE_MS)) {
+      out.push(new UnmanagedFile(p.diskName, p.enabled));
+      continue;
+    }
     const mod: CfMod | null = getMod(f.modId);
 
     const entry = new InstalledMod();

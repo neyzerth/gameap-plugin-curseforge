@@ -23,6 +23,12 @@ import { parseJson, JKind } from "../json/parser";
 export const CF_BASE: string = "https://api.curseforge.com/v1";
 
 const API_TIMEOUT: i32 = 20;
+// Fingerprint lookups get a short fuse: they run inside /mods adoption,
+// whose guest call is hard-killed at 30s by the host. A slow CurseForge
+// must fail the lookup (file stays unmanaged, retried next load), never
+// consume the whole deadline (0.5.x: API_TIMEOUT=20 here let one POST
+// plus hashing blow the guest deadline and disable the plugin).
+const FINGERPRINT_TIMEOUT: i32 = 5;
 
 // Cache TTLs (seconds): search is bursty, details/files are stable.
 export const TTL_SEARCH: i64 = 120;
@@ -105,12 +111,13 @@ export function cfGet(url: string, ttlSeconds: i64): CfResult {
   return r;
 }
 
-// POST JSON (never cached). Used for fingerprints in Fase 6.
-export function cfPostJson(path: string, bodyJson: string): CfResult {
+// POST JSON (never cached). Used for fingerprints in Fase 6. `timeoutSeconds`
+// defaults to API_TIMEOUT; the fingerprint path passes a short fuse.
+export function cfPostJson(path: string, bodyJson: string, timeoutSeconds: i32 = API_TIMEOUT): CfResult {
   const headers = apiHeaders();
   headers.set("Content-Type", "application/json");
   const body = Uint8Array.wrap(String.UTF8.encode(bodyJson));
-  const resp = fetch("POST", CF_BASE + path, headers, API_TIMEOUT, body);
+  const resp = fetch("POST", CF_BASE + path, headers, timeoutSeconds, body);
   if (resp === null) {
     return new CfResult(0, new Uint8Array(0), false, "host fetch failed");
   }
@@ -304,7 +311,7 @@ export class CfFingerprintMatch {
 // (the installed bytes) and may fall back to `latestFile`.
 export function matchByFingerprint(gameId: i32, fingerprint: u32): CfFingerprintMatch | null {
   const body = "{\"fingerprints\":[" + fingerprint.toString() + "]}";
-  const r = cfPostJson(fingerprintsUrl(gameId), body);
+  const r = cfPostJson(fingerprintsUrl(gameId), body, FINGERPRINT_TIMEOUT);
   if (!r.ok()) {
     return null;
   }
