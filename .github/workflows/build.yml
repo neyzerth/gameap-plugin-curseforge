@@ -5,17 +5,18 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Ref of gameap/gameap providing web/plugin-sdk; pin to a SHA if the SDK drifts
-  # from frontend/package-lock.json
-  GAMEAP_REF: main
-  # Ref of gameap/gameap-proto providing the AssemblyScript/JS proto packages;
-  # pin to a SHA if they drift from package-lock.json
+  # Ref of gameap/gameap providing web/plugin-sdk; pinned to the panel tag this
+  # fork targets so the SDK and the proto mirror do not drift (docs/DEPENDENCIAS.md).
+  GAMEAP_REF: v4.5.11
+  # Ref of gameap/gameap-proto providing the AssemblyScript/JS proto packages.
   GAMEAP_PROTO_REF: main
 
 jobs:
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: plugin-minecraft-modrinth
+          path: gameap-plugin-curseforge
 
       # The frontend depends on file:../../gameap-api/web/plugin-sdk, so the
       # gameap repo must be checked out as a sibling directory named gameap-api.
@@ -48,8 +49,45 @@ jobs:
           cache: npm
           cache-dependency-path: |
             gameap-api/web/plugin-sdk/package-lock.json
-            plugin-minecraft-modrinth/frontend/package-lock.json
-            plugin-minecraft-modrinth/package-lock.json
+            gameap-plugin-curseforge/frontend/package-lock.json
+            gameap-plugin-curseforge/package-lock.json
+
+      # Go is only needed to run buf for the proto sync below (make generate
+      # shells out to `go run github.com/bufbuild/buf/cmd/buf@…`).
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      # gameap-proto@main does not ship the v4.5.11 protos `secrets`/`host`
+      # (nor their generated types). Mirror the .proto files from the pinned
+      # panel tag, byte-identical; generate the two missing packages into a
+      # scratch dir and copy just those, because buf's `clean: true` wipes
+      # the committed outputs directory when generating a subset, and a full
+      # `buf generate` currently breaks in the local as-proto-gen plugin under
+      # Node 22 (google-protobuf mismatch). See docs/DEPENDENCIAS.md.
+      - name: Sync protos from pinned panel
+        working-directory: gameap-proto
+        env:
+          GAMEAP_API_DIR: ${{ github.workspace }}/gameap-api
+        run: |
+          scripts/sync-protos.sh
+          go run github.com/bufbuild/buf/cmd/buf@v1.72.0 lint
+          (cd assemblyscript && npm ci)
+          OUT="$RUNNER_TEMP/proto-out"
+          mkdir -p "$OUT"
+          for sdk in secrets host; do
+            go run github.com/bufbuild/buf/cmd/buf@v1.72.0 generate \
+              --path "proto/pkg/plugin/sdk/$sdk" \
+              --template buf.gen.yaml -o "$OUT"
+            mkdir -p "assemblyscript/assembly/proto/gameap/plugin/sdk/$sdk" \
+                     "js/src/gen/pkg/plugin/sdk/$sdk"
+            cp "$OUT/assemblyscript/assembly/proto/gameap/plugin/sdk/$sdk/"*.ts \
+               "assemblyscript/assembly/proto/gameap/plugin/sdk/$sdk/"
+            cp "$OUT/js/src/gen/pkg/plugin/sdk/$sdk/${sdk}_pb.ts" \
+               "js/src/gen/pkg/plugin/sdk/$sdk/"
+            rm -rf "$OUT"
+            mkdir -p "$OUT"
+          done
 
       # @gameap/proto (JS, protobuf-es) is consumed by the test harness via a
       # file: dependency and must be built so its dist/ exists.
@@ -71,31 +109,44 @@ jobs:
           npx vite build
 
       - name: Build frontend
-        working-directory: plugin-minecraft-modrinth/frontend
+        working-directory: gameap-plugin-curseforge/frontend
         run: |
           npm ci
           npm run build
 
       - name: Test frontend
-        working-directory: plugin-minecraft-modrinth/frontend
+        working-directory: gameap-plugin-curseforge/frontend
         run: npm test
 
       # Backend build embeds the frontend bundle produced above.
       - name: Lint backend
-        working-directory: plugin-minecraft-modrinth
+        working-directory: gameap-plugin-curseforge
         run: |
           npm ci
           npm run check
 
       - name: Build wasm
-        working-directory: plugin-minecraft-modrinth
+        working-directory: gameap-plugin-curseforge
         run: npm run build
 
       - name: Test backend
-        working-directory: plugin-minecraft-modrinth
+        working-directory: gameap-plugin-curseforge
         run: npm test
 
       - uses: actions/upload-artifact@v4
         with:
-          name: minecraft-modrinth-wasm
-          path: plugin-minecraft-modrinth/minecraft-modrinth.wasm
+          name: curseforge-wasm
+          path: gameap-plugin-curseforge/curseforge.wasm
+
+      # Releases attach the wasm to the GitHub release only. No signing key, no
+      # upload to plugins.gameap.dev: this is a personal fork, not the official
+      # Modrinth plugin. A release tag is human-authored (no auto-bump here);
+      # if the version in package.json drifts, the build still succeeds and the
+      # artifact carries that version.
+      - name: Attach wasm to GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" gameap-plugin-curseforge/curseforge.wasm --clobber
