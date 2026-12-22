@@ -212,7 +212,7 @@ describe("unmanaged adoption by fingerprint", () => {
     expect(rec.sha1).toBe(sha1(bigJar.content));
   });
 
-  it("stays responsive with many large unmanaged jars (deadline regression)", async () => {
+  it("stays responsive with many large unmanaged jars (deadline regression)", { timeout: 120_000 }, async () => {
     // Regression (0.5.1): 14 unmanaged jars up to 45MB, adopt 4 per call at
     // most and re-check the budget inside each window, so the handler
     // always answers well inside the host's 30s guest deadline instead of

@@ -42,6 +42,9 @@ const MAX_IDENTIFY_SIZE: u64 = 64 << 20;
 // DefaultTimeout); past it the panel disables the plugin until reload.
 // Adoption therefore works against a much smaller budget (see
 // handleInstalled): a handful of files per request, the rest next load.
+// NOTE: this counts ATTEMPTS (files actually hashed), not adoptions —
+// counting only successes let 14 negative-cache misses blow the host
+// deadline before the cap ever fired.
 const MAX_ADOPT_PER_CALL: i32 = 4;
 // Reserve kept after each unit of work: one window download + one
 // fingerprint POST can each take seconds on a slow node/CurseForge.
@@ -259,12 +262,14 @@ function identifyUnmanaged(
     const enabled = isJar || isZip;
     const realName = isDisabled ? name.substr(0, name.length - DISABLED_SUFFIX.length) : name;
 
-    const found = tryIdentify(ctx, installed, pendingIds, name, sizeByName, folderAbs, budget, identified);
+    // Count every attempt, not just adoptions: hashing is the expensive
+    // part, and a run of no-matches must not be able to blow the deadline.
+    identified++;
+    const found = tryIdentify(ctx, installed, pendingIds, name, sizeByName, folderAbs, budget, identified - 1);
     if (found !== null) {
       const size = sizeByName.has(name) ? sizeByName.get(name) : 0;
       pending.push(new PendingAdopt(name, realName, enabled, size, found.sha1, found.file));
       pendingIds.add(found.file.modId);
-      identified++;
     } else {
       out.push(new UnmanagedFile(name, enabled));
     }

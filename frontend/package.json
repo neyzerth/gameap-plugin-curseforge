@@ -1,6 +1,6 @@
 {
   "name": "curseforge-plugin-frontend",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "GameAP CurseForge plugin frontend",
   "type": "module",
   "main": "./dist/plugin.js",
