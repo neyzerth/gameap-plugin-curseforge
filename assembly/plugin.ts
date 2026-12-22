@@ -37,7 +37,12 @@ export function getInfo(): PluginInfo {
     PLUGIN_AUTHOR,
     "MIT",
     "https://github.com/neyzerth/gameap-plugin-curseforge",
-    [],
+    // Declared permissions. The panel grants only these on install, so they
+    // must cover every gated host module this plugin imports:
+    // gameap-nodefs (files), gameap-secrets (secrets) and the event
+    // subscription below (listen_events). Read-only imports (servers/games/
+    // nodes/http/cache/storage/log/host) need no grant.
+    ["files", "secrets", "listen_events"],
     API_VERSION
   );
 }

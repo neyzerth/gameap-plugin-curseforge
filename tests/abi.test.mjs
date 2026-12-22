@@ -16,6 +16,15 @@ describe("ABI surface", () => {
     expect(info.apiVersion).toBe("1");
   });
 
+  it("declares the permissions it actually uses", async () => {
+    // The panel grants only declared permissions on install (PluginInfo.
+    // required_permissions), then refuses undeclared calls — currently
+    // enforcement is off, but the install warning listed these three.
+    const p = await loadPlugin();
+    const info = p.getInfo();
+    expect(info.requiredPermissions).toEqual(["files", "secrets", "listen_events"]);
+  });
+
   it("declares admin-only authenticated routes, except the public icon proxy", async () => {
     const p = await loadPlugin();
     const routes = p.getHttpRoutes().routes;
