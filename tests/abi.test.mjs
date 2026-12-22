@@ -19,7 +19,7 @@ describe("ABI surface", () => {
   it("declares admin-only authenticated routes, except the public icon proxy", async () => {
     const p = await loadPlugin();
     const routes = p.getHttpRoutes().routes;
-    expect(routes.length).toBe(14);
+    expect(routes.length).toBe(18);
     const iconPath = "/servers/{id}/modrinth/icon";
     for (const r of routes) {
       if (r.path === iconPath) {
@@ -32,6 +32,18 @@ describe("ABI surface", () => {
     }
     const state = routes.find((r) => r.path === "/servers/{id}/state");
     expect(state.methods).toEqual(["GET"]);
+    // Plugin-wide settings (admin-only): key status/store/remove + verify probe.
+    for (const [path, methods] of [
+      ["/settings", ["GET"]],
+      ["/settings", ["PUT"]],
+      ["/settings", ["DELETE"]],
+      ["/settings/verify", ["POST"]],
+    ]) {
+      const r = routes.find((x) => x.path === path && x.methods.includes(methods[0]));
+      expect(r, `${methods[0]} ${path}`).toBeTruthy();
+      expect(r.requiresAuth).toBe(true);
+      expect(r.adminOnly).toBe(true);
+    }
   });
 
   it("exposes the manage server ability", async () => {

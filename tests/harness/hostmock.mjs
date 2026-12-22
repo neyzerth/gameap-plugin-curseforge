@@ -15,6 +15,9 @@ export class HostMock {
     this.storage = new Map(); // key -> Uint8Array
     this.cache = new Map(); // key -> Uint8Array
     this.files = new Map(); // `${nodeId}:${path}` -> {content, type}
+    this.secrets = new Map(); // key -> string (encrypted store stand-in)
+    this.secretsFail = false; // simulate a missing/misconfigured encrypted store
+    this.grants = ["files", "manage_servers"]; // permissions granted to this plugin
     this.fetchHandler = null; // (req) => {statusCode, headers, body, error}
     this.calls = []; // {module, fn, req}
     this.logs = [];
@@ -61,6 +64,18 @@ export class HostMock {
         return this.storageSet(reqBytes);
       case "gameap-storage.delete":
         return this.storageDelete(reqBytes);
+      case "gameap-secrets.get":
+        return this.secretGet(reqBytes);
+      case "gameap-secrets.set":
+        return this.secretSet(reqBytes);
+      case "gameap-secrets.delete":
+        return this.secretDelete(reqBytes);
+      case "gameap-secrets.list_keys":
+        return this.secretListKeys(reqBytes);
+      case "gameap-host.get_grants":
+        return this.getGrants(reqBytes);
+      case "gameap-host.get_host_info":
+        return this.getHostInfo(reqBytes);
       case "gameap-http.fetch":
         return this.httpFetch(reqBytes);
       case "gameap-servers.get_server":
@@ -125,6 +140,60 @@ export class HostMock {
     this.record("gameap-storage", "delete", req);
     this.storage.delete(req.key);
     return enc(S.sdkStorage.StorageDeleteResponseSchema, { success: true });
+  }
+
+  secretFail() {
+    return this.secretsFail ? { error: "gameap-secrets requires ENCRYPTION_KEY to be configured" } : null;
+  }
+
+  secretGet(bytes) {
+    const req = dec(S.sdkSecrets.SecretGetRequestSchema, bytes);
+    this.record("gameap-secrets", "get", req);
+    const fail = this.secretFail();
+    if (fail) return enc(S.sdkSecrets.SecretGetResponseSchema, { found: false, ...fail });
+    const v = this.secrets.get(req.key);
+    return enc(S.sdkSecrets.SecretGetResponseSchema, v !== undefined ? { value: v, found: true } : { found: false });
+  }
+  secretSet(bytes) {
+    const req = dec(S.sdkSecrets.SecretSetRequestSchema, bytes);
+    this.record("gameap-secrets", "set", req);
+    const fail = this.secretFail();
+    if (fail) return enc(S.sdkSecrets.SecretSetResponseSchema, { success: false, ...fail });
+    this.secrets.set(req.key, req.value);
+    return enc(S.sdkSecrets.SecretSetResponseSchema, { success: true });
+  }
+  secretDelete(bytes) {
+    const req = dec(S.sdkSecrets.SecretDeleteRequestSchema, bytes);
+    this.record("gameap-secrets", "delete", req);
+    const fail = this.secretFail();
+    if (fail) return enc(S.sdkSecrets.SecretDeleteResponseSchema, { success: false, ...fail });
+    this.secrets.delete(req.key);
+    return enc(S.sdkSecrets.SecretDeleteResponseSchema, { success: true });
+  }
+  secretListKeys(bytes) {
+    const req = dec(S.sdkSecrets.SecretListKeysRequestSchema, bytes);
+    this.record("gameap-secrets", "list_keys", req);
+    const fail = this.secretFail();
+    if (fail) return enc(S.sdkSecrets.SecretListKeysResponseSchema, { keys: [], ...fail });
+    const prefix = req.keyPrefix || "";
+    const keys = [...this.secrets.keys()].filter((k) => k.startsWith(prefix));
+    return enc(S.sdkSecrets.SecretListKeysResponseSchema, { keys });
+  }
+
+  getGrants(bytes) {
+    const req = dec(S.sdkHost.GetGrantsRequestSchema, bytes);
+    this.record("gameap-host", "get_grants", req);
+    return enc(S.sdkHost.GetGrantsResponseSchema, { permissions: this.grants });
+  }
+  getHostInfo(bytes) {
+    const req = dec(S.sdkHost.GetHostInfoRequestSchema, bytes);
+    this.record("gameap-host", "get_host_info", req);
+    return enc(S.sdkHost.GetHostInfoResponseSchema, {
+      panelVersion: "4.5.11-test",
+      pluginApiVersion: 1,
+      modules: ["gameap-secrets", "gameap-host", "gameap-storage", "gameap-http"],
+      instanceId: "test-instance",
+    });
   }
 
   httpFetch(bytes) {

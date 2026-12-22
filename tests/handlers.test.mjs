@@ -62,11 +62,16 @@ function fetchRouter(routes) {
   };
 }
 
+// Phase 1: catalogue routes answer 503 until an API key is stored.
+const API_KEY = "0123456789abcdef0123456789abcdef";
+
 function mcMock() {
-  return new HostMock()
+  const m = new HostMock()
     .addServer(5, { gameId: "minecraft", dsId: 2, dir: "servers/mc" })
     .addGame("minecraft", "Minecraft")
     .addNode(2, "/srv");
+  m.secrets.set("api_key", API_KEY);
+  return m;
 }
 
 describe("state", () => {

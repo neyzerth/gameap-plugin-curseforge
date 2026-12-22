@@ -12,6 +12,7 @@ import { loadInstalled } from "../store/installed_repo";
 import { getFileInfo } from "../host/nodefs";
 import { joinPath } from "../core/paths";
 import { PLUGIN_VERSION } from "../constants";
+import { hasApiKey } from "../settings";
 
 export function handleState(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   const ctx = ServerCtx.resolve(pathParam(params, "id"), true);
@@ -39,6 +40,8 @@ export function handleState(req: HTTPRequest, params: Map<string, string>): HTTP
   w.str(PLUGIN_VERSION);
   w.key("installed_count");
   w.int(installed.length);
+  w.key("api_key_configured");
+  w.bool(hasApiKey());
 
   if (spec !== null) {
     w.key("loader");

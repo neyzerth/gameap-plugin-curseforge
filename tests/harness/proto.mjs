@@ -10,6 +10,8 @@ import * as sdkServers from "@gameap/proto/plugin/sdk/servers/servers_pb.js";
 import * as sdkGames from "@gameap/proto/plugin/sdk/games/games_pb.js";
 import * as sdkNodes from "@gameap/proto/plugin/sdk/nodes/nodes_pb.js";
 import * as sdkLog from "@gameap/proto/plugin/sdk/log/log_pb.js";
+import * as sdkSecrets from "@gameap/proto/plugin/sdk/secrets/secrets_pb.js";
+import * as sdkHost from "@gameap/proto/plugin/sdk/host/host_pb.js";
 import * as serverPb from "@gameap/proto/proto/server_pb.js";
 import * as gamePb from "@gameap/proto/proto/game_pb.js";
 import * as nodePb from "@gameap/proto/proto/node_pb.js";
@@ -24,6 +26,8 @@ export const S = {
   sdkGames,
   sdkNodes,
   sdkLog,
+  sdkSecrets,
+  sdkHost,
   serverPb,
   gamePb,
   nodePb,

@@ -8,6 +8,7 @@ import { ServerCtx } from "./ctx";
 import { queryFirst, queryAll, pathParam } from "../http/request";
 import { ErrBox } from "../http/response";
 import { resolveLoader, LoaderSpec } from "../modrinth/loaders";
+import { hasApiKey } from "../settings";
 import {
   cachedGet,
   mapUpstream,
@@ -61,6 +62,13 @@ function passthrough(r: RawResult): HTTPResponse {
 
 // Resolve a required, supported loader from the query string. Sets ErrBox on failure.
 function requireLoader(req: HTTPRequest): LoaderSpec | null {
+  // Phase 1: until the CurseForge client lands (Fase 2), every catalogue route
+  // answers 503 without an API key so the tab can show the setup notice instead
+  // of silently calling Modrinth.
+  if (!hasApiKey()) {
+    ErrBox.set(503, "SETUP_REQUIRED", "CurseForge API key is not configured");
+    return null;
+  }
   const raw = queryFirst(req, "loader");
   const spec = resolveLoader(raw);
   if (spec === null) {

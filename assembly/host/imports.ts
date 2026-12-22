@@ -55,3 +55,21 @@ export declare function host_games_get_game(ptr: u32, size: u32): u64;
 
 @external("gameap-nodes", "get_node")
 export declare function host_nodes_get_node(ptr: u32, size: u32): u64;
+
+@external("gameap-host", "get_grants")
+export declare function host_host_get_grants(ptr: u32, size: u32): u64;
+
+@external("gameap-host", "get_host_info")
+export declare function host_host_get_host_info(ptr: u32, size: u32): u64;
+
+@external("gameap-secrets", "get")
+export declare function host_secrets_get(ptr: u32, size: u32): u64;
+
+@external("gameap-secrets", "set")
+export declare function host_secrets_set(ptr: u32, size: u32): u64;
+
+@external("gameap-secrets", "delete")
+export declare function host_secrets_delete(ptr: u32, size: u32): u64;
+
+@external("gameap-secrets", "list_keys")
+export declare function host_secrets_list_keys(ptr: u32, size: u32): u64;

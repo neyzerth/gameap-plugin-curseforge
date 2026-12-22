@@ -23,6 +23,12 @@ import { handleInstall } from "./handlers/install";
 import { handleUpdate } from "./handlers/update";
 import { handleToggle } from "./handlers/toggle";
 import { handleUninstall } from "./handlers/uninstall";
+import {
+  handleGetSettings,
+  handlePutSettings,
+  handleDeleteSettings,
+  handleVerifySettings,
+} from "./handlers/settings";
 
 export const enum RouteId {
   State,
@@ -39,6 +45,10 @@ export const enum RouteId {
   Update,
   Toggle,
   Uninstall,
+  SettingsGet,
+  SettingsPut,
+  SettingsDelete,
+  SettingsVerify,
 }
 
 class RouteDef {
@@ -85,6 +95,11 @@ const ROUTES: RouteDef[] = [
   new RouteDef(RouteId.Update, "POST", "/servers/{id}/mods/update", "Update a mod to a newer version"),
   new RouteDef(RouteId.Toggle, "POST", "/servers/{id}/mods/{project}/toggle", "Enable or disable a mod"),
   new RouteDef(RouteId.Uninstall, "DELETE", "/servers/{id}/mods/{project}", "Uninstall a mod"),
+  // Plugin-wide admin settings (not per-server): the encrypted API key.
+  new RouteDef(RouteId.SettingsGet, "GET", "/settings", "CurseForge API key status"),
+  new RouteDef(RouteId.SettingsPut, "PUT", "/settings", "Store the CurseForge API key (encrypted)"),
+  new RouteDef(RouteId.SettingsDelete, "DELETE", "/settings", "Remove the CurseForge API key"),
+  new RouteDef(RouteId.SettingsVerify, "POST", "/settings/verify", "Probe the CurseForge API with the stored key"),
 ];
 
 export function httpRoutes(): HTTPRoute[] {
@@ -183,6 +198,14 @@ function invoke(id: i32, req: HTTPRequest, params: Map<string, string>): HTTPRes
       return handleToggle(req, params);
     case RouteId.Uninstall:
       return handleUninstall(req, params);
+    case RouteId.SettingsGet:
+      return handleGetSettings(req);
+    case RouteId.SettingsPut:
+      return handlePutSettings(req);
+    case RouteId.SettingsDelete:
+      return handleDeleteSettings(req);
+    case RouteId.SettingsVerify:
+      return handleVerifySettings(req);
     default:
       return null;
   }
