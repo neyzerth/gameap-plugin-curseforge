@@ -28,10 +28,11 @@ export const curseForgePlugin: PluginDefinition = {
       section: "admin",
       icon: "key",
       text: "@:settings_title",
-      // The panel registers plugin routes as `plugin.<pluginId>.<route.name>`
-      // (store/plugins: name: `plugin.${pluginId}.${route.name}`), so the menu
-      // item must point at the fully-qualified route name.
-      route: { name: "plugin.curseforge.settings" },
+      // normalizeRoute in the panel loader prefixes `plugin.<pluginId>.` to
+      // every named route, so the bare route name ("settings") resolves to
+      // plugin.curseforge.settings. A fully-qualified name would double-prefix
+      // and never match any registered route.
+      route: { name: "settings" },
       order: 200,
       adminOnly: true,
     },
