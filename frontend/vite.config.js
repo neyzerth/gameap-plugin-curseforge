@@ -91,6 +91,10 @@ export default defineConfig({
         },
         outDir: 'dist',
         emptyOutDir: true,
+        // Inline imported images (the tutorial screenshot) as data: URIs so the
+        // panel's single-file bundle stays self-contained (it only embeds
+        // plugin.js / plugin.css).
+        assetsInlineLimit: 100000000,
         rollupOptions: {
             external: ['vue', 'vue-router', 'pinia', 'axios', 'naive-ui'],
             output: {

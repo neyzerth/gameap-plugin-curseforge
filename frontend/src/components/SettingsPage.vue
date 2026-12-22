@@ -13,7 +13,7 @@
             <template v-else>
                 <div v-if="settings && settings.api_key_set" class="mb-3 text-sm">
                     <span class="text-stone-500 dark:text-stone-400">{{ trans('settings_current') }}</span>
-                    <span class="font-mono ml-1">{{ settings.api_key_hint }}</span>
+                    <span class="font-mono ml-1 text-stone-800 dark:text-stone-100 bg-stone-100 dark:bg-stone-800 rounded px-1.5 py-0.5">{{ settings.api_key_hint }}</span>
                 </div>
                 <div v-else class="mb-3 text-sm text-amber-600 dark:text-amber-400">
                     {{ trans('settings_unset') }}
@@ -54,6 +54,24 @@
                     {{ verifyStatus }}
                 </div>
                 <div v-if="error" class="mt-3 text-sm text-red-500 dark:text-red-400">{{ error }}</div>
+
+                <div class="mt-8 border-t border-stone-200 dark:border-stone-700 pt-4">
+                    <div class="font-medium text-stone-700 dark:text-stone-200 mb-2">
+                        <GIcon name="circle-question" /> {{ trans('tutorial_title') }}
+                    </div>
+                    <ol class="list-none space-y-1.5 text-sm text-stone-600 dark:text-stone-300">
+                        <li>{{ trans('tutorial_step1') }}</li>
+                        <li>{{ trans('tutorial_step2') }}</li>
+                        <li>{{ trans('tutorial_step3') }}</li>
+                        <li>{{ trans('tutorial_step4') }}</li>
+                    </ol>
+                    <img
+                        :src="consoleScreenshot"
+                        :alt="trans('tutorial_image_alt')"
+                        class="mt-3 w-full max-w-xl rounded border border-stone-200 dark:border-stone-700"
+                        loading="lazy"
+                    />
+                </div>
             </template>
         </div>
     </n-card>
@@ -65,6 +83,7 @@ import { usePluginTrans } from "@gameap/plugin-sdk";
 import { NInput } from "naive-ui";
 import { getSettings, saveApiKey, deleteApiKey, verifyApiKey, apiErrorMessage } from "../api/plugin";
 import type { SettingsResponse } from "../types";
+import consoleScreenshot from "../assets/tutorial/console-api-keys.jpg";
 
 // A routed plugin page gets no `pluginId` prop: PluginRouteWrapper only
 // forwards $attrs (route params), and the panel's plugin context exposes the

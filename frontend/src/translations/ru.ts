@@ -22,6 +22,16 @@ export default {
   setup_text:
     "Администратор должен настроить ключ API CurseForge (Admin → CurseForge), прежде чем каталог можно будет использовать.",
   go_to_settings: "Открыть настройки",
+  tutorial_title: "Как получить ключ API",
+  tutorial_step1:
+    "1. Войдите (или создайте бесплатный аккаунт) на console.curseforge.com и примите условия API, если понадобится.",
+  tutorial_step2:
+    "2. В левой панели откройте API keys, затем Create API Key — назовите как угодно (например, «gameap»).",
+  tutorial_step3:
+    "3. Нажмите значок копирования рядом с новым ключом (или глаз, чтобы показать его) и вставьте сюда полное значение. Ключ выглядит как $2a$10$…",
+  tutorial_step4:
+    "4. Нажмите «Сохранить», затем «Проверить». Токен с legacy.curseforge.com/account/api-tokens — это другая учётная запись (для загрузки в ваши проекты), здесь он не работает.",
+  tutorial_image_alt: "Консоль CurseForge for Studios: страница API keys с выделенной кнопкой копирования",
 
   not_minecraft: "Вкладка доступна только для серверов Minecraft.",
   vanilla_title: "Загрузчик модов не настроен",
