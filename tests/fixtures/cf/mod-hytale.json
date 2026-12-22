@@ -1,0 +1,170 @@
+{
+  "data": {
+    "screenshots": [],
+    "id": 1434377,
+    "gameId": 70216,
+    "name": "[Jot's] Mushroom Coffee",
+    "slug": "mushroom-coffee",
+    "links": {
+      "websiteUrl": "https://www.curseforge.com/hytale/mods/mushroom-coffee",
+      "wikiUrl": null,
+      "issuesUrl": null,
+      "sourceUrl": null
+    },
+    "summary": "Mushroom Coffee adds drinkable mushroom coffee providing a short surge of health and stamina regeneration.",
+    "status": 4,
+    "downloadCount": 1315,
+    "favoriteCount": 11,
+    "isFeatured": false,
+    "primaryCategoryId": 9288,
+    "categories": [
+      {
+        "id": 9290,
+        "gameId": 70216,
+        "name": "Miscellaneous",
+        "slug": "miscellaneous",
+        "url": "https://www.curseforge.com/hytale/mods/miscellaneous",
+        "iconUrl": "https://media.forgecdn.net/avatars/1598/259/639032879379445764.png",
+        "dateModified": "2026-01-06T09:18:57.95Z",
+        "isClass": false,
+        "classId": 9137,
+        "parentCategoryId": 9137
+      },
+      {
+        "id": 9288,
+        "gameId": 70216,
+        "name": "Food\\Farming",
+        "slug": "food-farming",
+        "url": "https://www.curseforge.com/hytale/mods/food-farming",
+        "iconUrl": "https://media.forgecdn.net/avatars/1598/256/639032879019967065.png",
+        "dateModified": "2026-01-06T09:18:22.057Z",
+        "isClass": false,
+        "classId": 9137,
+        "parentCategoryId": 9137
+      },
+      {
+        "id": 9211,
+        "gameId": 70216,
+        "name": "Furniture",
+        "slug": "furniture",
+        "url": "https://www.curseforge.com/hytale/mods/furniture",
+        "iconUrl": "https://media.forgecdn.net/avatars/1598/257/639032879095686940.png",
+        "dateModified": "2026-01-06T09:18:29.647Z",
+        "isClass": false,
+        "classId": 9137,
+        "parentCategoryId": 9137
+      },
+      {
+        "id": 9212,
+        "gameId": 70216,
+        "name": "Gameplay",
+        "slug": "gameplay",
+        "url": "https://www.curseforge.com/hytale/mods/gameplay",
+        "iconUrl": "https://media.forgecdn.net/avatars/1598/269/639032882271434549.png",
+        "dateModified": "2026-01-06T09:23:47.207Z",
+        "isClass": false,
+        "classId": 9137,
+        "parentCategoryId": 9137
+      }
+    ],
+    "classId": 9137,
+    "authors": [
+      {
+        "id": 136715784,
+        "name": "JotMods",
+        "url": "https://www.curseforge.com/members/jotmods",
+        "avatarUrl": "https://media.forgecdn.net/avatars/1622/2/639042819153735672.png",
+        "userTierInfo": {
+          "tierLevel": 0,
+          "downloadsThreshold": 0
+        }
+      }
+    ],
+    "logo": {
+      "id": 1621973,
+      "modId": 1434377,
+      "title": "639042811668967282.png",
+      "description": "",
+      "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1621/973/256/256/639042811668967282.png",
+      "url": "https://media.forgecdn.net/avatars/1621/973/639042811668967282.png"
+    },
+    "mainFileId": 7490567,
+    "latestFiles": [
+      {
+        "id": 7490567,
+        "gameId": 70216,
+        "modId": 1434377,
+        "isAvailable": true,
+        "displayName": "[Jot's] Mushroom Coffee.zip",
+        "fileName": "[Jot's] Mushroom Coffee.zip",
+        "releaseType": 1,
+        "fileStatus": 4,
+        "hashes": [
+          {
+            "value": "eba18014ba92d589138bca08440c1443835205ac",
+            "algo": 1
+          },
+          {
+            "value": "dcb8d3d1d44d2da16e67498fe2d4fd85",
+            "algo": 2
+          }
+        ],
+        "fileDate": "2026-01-19T20:55:48.043Z",
+        "fileLength": 28832,
+        "downloadCount": 168,
+        "fileSizeOnDisk": 58974,
+        "downloadUrl": null,
+        "gameVersions": [
+          "Early Access"
+        ],
+        "sortableGameVersions": [
+          {
+            "gameVersionName": "Early Access",
+            "gameVersionPadded": "0",
+            "gameVersion": "",
+            "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+            "gameVersionTypeId": 65437
+          }
+        ],
+        "dependencies": [],
+        "alternateFileId": 0,
+        "isServerPack": false,
+        "fileFingerprint": 2571347212,
+        "modules": [
+          {
+            "name": "Common",
+            "fingerprint": 1063086157
+          },
+          {
+            "name": "Server",
+            "fingerprint": 3426223384
+          },
+          {
+            "name": "manifest.json",
+            "fingerprint": 2226150193
+          }
+        ]
+      }
+    ],
+    "latestFilesIndexes": [
+      {
+        "gameVersion": "Early Access",
+        "fileId": 7490567,
+        "filename": "[Jot's] Mushroom Coffee.zip",
+        "releaseType": 1,
+        "gameVersionTypeId": 65437
+      }
+    ],
+    "latestEarlyAccessFilesIndexes": [],
+    "dateCreated": "2026-01-18T10:20:46.33Z",
+    "dateModified": "2026-01-19T21:00:08.247Z",
+    "dateReleased": "2026-01-19T20:55:48.043Z",
+    "allowModDistribution": false,
+    "gamePopularityRank": 999999,
+    "isAvailable": true,
+    "hasCommentsEnabled": true,
+    "licenseType": "All Rights Reserved",
+    "thumbsUpCount": 0,
+    "featuredProjectTag": 0
+  }
+}

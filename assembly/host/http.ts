@@ -11,9 +11,10 @@ export function fetch(
   method: string,
   url: string,
   headers: Map<string, string>,
-  timeoutSeconds: i32
+  timeoutSeconds: i32,
+  body: Uint8Array = new Uint8Array(0)
 ): HTTPFetchResponse | null {
-  const req = new HTTPFetchRequest(method, url, headers, new Uint8Array(0), timeoutSeconds);
+  const req = new HTTPFetchRequest(method, url, headers, body, timeoutSeconds);
   const bytes = encodeReq<HTTPFetchRequest>(req, HTTPFetchRequest.encode);
   return decodeResp<HTTPFetchResponse>(
     host_http_fetch(<u32>bytes.dataStart, <u32>bytes.length),

@@ -1,0 +1,252 @@
+{
+  "data": {
+    "screenshots": [
+      {
+        "id": 2219800,
+        "modId": 1810917,
+        "title": "elytra-amethyst-glowing.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/800/310/172/elytra-amethyst-glowing-16x9-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/800/elytra-amethyst-glowing-16x9-png.png"
+      },
+      {
+        "id": 2219801,
+        "modId": 1810917,
+        "title": "player-amethyst-glowing.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/801/310/172/player-amethyst-glowing-16x9-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/801/player-amethyst-glowing-16x9-png.png"
+      },
+      {
+        "id": 2219802,
+        "modId": 1810917,
+        "title": "player-quartz-glowing.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/802/310/172/player-quartz-glowing-16x9-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/802/player-quartz-glowing-16x9-png.png"
+      },
+      {
+        "id": 2219803,
+        "modId": 1810917,
+        "title": "smithing-table-recipe.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/803/310/172/smithing-table-recipe-crop-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/803/smithing-table-recipe-crop-png.png"
+      },
+      {
+        "id": 2219804,
+        "modId": 1810917,
+        "title": "smithing-table-tooltip.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/804/310/172/smithing-table-tooltip-crop-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/804/smithing-table-tooltip-crop-png.png"
+      },
+      {
+        "id": 2219805,
+        "modId": 1810917,
+        "title": "player-emerald-glowing.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/805/310/172/player-emerald-glowing-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/805/player-emerald-glowing-png.png"
+      },
+      {
+        "id": 2219806,
+        "modId": 1810917,
+        "title": "item-frame-glowing.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/806/310/172/item-frame-glowing-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/806/item-frame-glowing-png.png"
+      },
+      {
+        "id": 2219807,
+        "modId": 1810917,
+        "title": "armor-stands-closeup.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/807/310/172/armor-stands-closeup-png.png",
+        "url": "https://media.forgecdn.net/attachments/2219/807/armor-stands-closeup-png.png"
+      }
+    ],
+    "id": 1810917,
+    "gameId": 432,
+    "name": "Glowing Trims",
+    "slug": "glowing-trims",
+    "links": {
+      "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/glowing-trims",
+      "wikiUrl": null,
+      "issuesUrl": null,
+      "sourceUrl": null
+    },
+    "summary": "Make armor and elytra trims glow. Put a trim on, add a glow ink sac at the smithing table, and it shines in the dark with bloom and light. Take it off again with a normal ink sac. Works with Elytra Trims and Sodium Dynamic Lights.",
+    "status": 4,
+    "downloadCount": 1246,
+    "favoriteCount": 14,
+    "isFeatured": false,
+    "primaryCategoryId": 424,
+    "categories": [
+      {
+        "id": 424,
+        "gameId": 432,
+        "name": "Cosmetic",
+        "slug": "cosmetic",
+        "url": "https://www.curseforge.com/minecraft/mc-mods/cosmetic",
+        "iconUrl": "https://media.forgecdn.net/avatars/6/39/635351497555976928.png",
+        "dateModified": "2014-05-08T17:42:35.597Z",
+        "isClass": false,
+        "classId": 6,
+        "parentCategoryId": 6
+      },
+      {
+        "id": 434,
+        "gameId": 432,
+        "name": "Armor, Tools, and Weapons",
+        "slug": "armor-weapons-tools",
+        "url": "https://www.curseforge.com/minecraft/mc-mods/armor-weapons-tools",
+        "iconUrl": "https://media.forgecdn.net/avatars/6/47/635351498790409758.png",
+        "dateModified": "2014-05-08T17:44:39.057Z",
+        "isClass": false,
+        "classId": 6,
+        "parentCategoryId": 6
+      }
+    ],
+    "classId": 6,
+    "authors": [
+      {
+        "id": 113878825,
+        "name": "Lumenforge",
+        "url": "https://www.curseforge.com/members/lumenforge",
+        "avatarUrl": "https://media.forgecdn.net/avatars/2196/612/639300161536350997.png",
+        "userTierInfo": {
+          "tierLevel": 0,
+          "downloadsThreshold": 0
+        }
+      }
+    ],
+    "logo": {
+      "id": 2213570,
+      "modId": 1810917,
+      "title": "639304558922639328.png",
+      "description": "",
+      "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2213/570/256/256/639304558922639328.png",
+      "url": "https://media.forgecdn.net/avatars/2213/570/639304558922639328.png"
+    },
+    "mainFileId": 9654572,
+    "latestFiles": [
+      {
+        "id": 9654572,
+        "gameId": 432,
+        "modId": 1810917,
+        "isAvailable": true,
+        "displayName": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+        "fileName": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+        "releaseType": 1,
+        "fileStatus": 4,
+        "hashes": [
+          {
+            "value": "749d98ced31392959cb28dc120e8240b645ecec8",
+            "algo": 1
+          },
+          {
+            "value": "cb7b065dba424fc54d426186746c3561",
+            "algo": 2
+          }
+        ],
+        "fileDate": "2026-11-16T20:49:35.807Z",
+        "fileLength": 96703,
+        "downloadCount": 29,
+        "fileSizeOnDisk": 131515,
+        "downloadUrl": "https://edge.forgecdn.net/files/9654/572/glowingtrims-0.1.0-neoforge-1.21.1.jar",
+        "gameVersions": [
+          "Client",
+          "1.21.1",
+          "NeoForge",
+          "Server"
+        ],
+        "sortableGameVersions": [
+          {
+            "gameVersionName": "Client",
+            "gameVersionPadded": "0",
+            "gameVersion": "",
+            "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+            "gameVersionTypeId": 75208
+          },
+          {
+            "gameVersionName": "1.21.1",
+            "gameVersionPadded": "0000000001.0000000021.0000000001",
+            "gameVersion": "1.21.1",
+            "gameVersionReleaseDate": "2024-08-08T15:17:53.787Z",
+            "gameVersionTypeId": 77784
+          },
+          {
+            "gameVersionName": "NeoForge",
+            "gameVersionPadded": "0",
+            "gameVersion": "",
+            "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+            "gameVersionTypeId": 68441
+          },
+          {
+            "gameVersionName": "Server",
+            "gameVersionPadded": "0",
+            "gameVersion": "",
+            "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+            "gameVersionTypeId": 75208
+          }
+        ],
+        "dependencies": [],
+        "alternateFileId": 0,
+        "isServerPack": false,
+        "fileFingerprint": 2736491872,
+        "modules": [
+          {
+            "name": "META-INF",
+            "fingerprint": 2169948285
+          },
+          {
+            "name": "com",
+            "fingerprint": 2819339778
+          },
+          {
+            "name": "glowingtrims.mixins.json",
+            "fingerprint": 1779483091
+          },
+          {
+            "name": "logo.png",
+            "fingerprint": 2149485556
+          },
+          {
+            "name": "assets",
+            "fingerprint": 3542833972
+          },
+          {
+            "name": "data",
+            "fingerprint": 3170481802
+          },
+          {
+            "name": "LICENSE",
+            "fingerprint": 3371371795
+          }
+        ]
+      }
+    ],
+    "latestFilesIndexes": [
+      {
+        "gameVersion": "1.21.1",
+        "fileId": 9654572,
+        "filename": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+        "releaseType": 1,
+        "gameVersionTypeId": 77784,
+        "modLoader": 6
+      }
+    ],
+    "latestEarlyAccessFilesIndexes": [],
+    "dateCreated": "2026-11-17T13:05:43.107Z",
+    "dateModified": "2026-11-17T13:08:09.63Z",
+    "dateReleased": "2026-11-16T20:49:35.807Z",
+    "allowModDistribution": true,
+    "gamePopularityRank": 999999,
+    "isAvailable": true,
+    "hasCommentsEnabled": true,
+    "licenseType": "MIT License",
+    "thumbsUpCount": 0,
+    "featuredProjectTag": 0
+  }
+}

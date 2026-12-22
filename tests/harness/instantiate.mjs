@@ -159,6 +159,21 @@ export async function loadPlugin(mock = new HostMock()) {
     return new TextDecoder().decode(res.bytes);
   }
 
+  function testCfParse(bytes) {
+    const res = callRaw("__test_cf_parse", bytes);
+    return JSON.parse(new TextDecoder().decode(res.bytes));
+  }
+
+  function testCfLoader(name) {
+    const res = callRaw("__test_cf_loader", new TextEncoder().encode(name));
+    return JSON.parse(new TextDecoder().decode(res.bytes));
+  }
+
+  function testCfGame(code) {
+    const res = callRaw("__test_cf_game", new TextEncoder().encode(code));
+    return JSON.parse(new TextDecoder().decode(res.bytes));
+  }
+
   return {
     mock,
     instance,
@@ -171,6 +186,9 @@ export async function loadPlugin(mock = new HostMock()) {
     handleEvent,
     http,
     testSha1,
+    testCfParse,
+    testCfLoader,
+    testCfGame,
     callRaw,
   };
 }

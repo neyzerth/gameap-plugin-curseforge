@@ -1,0 +1,57 @@
+{
+  "data": {
+    "id": 7490567,
+    "gameId": 70216,
+    "modId": 1434377,
+    "isAvailable": true,
+    "displayName": "[Jot's] Mushroom Coffee.zip",
+    "fileName": "[Jot's] Mushroom Coffee.zip",
+    "releaseType": 1,
+    "fileStatus": 4,
+    "hashes": [
+      {
+        "value": "eba18014ba92d589138bca08440c1443835205ac",
+        "algo": 1
+      },
+      {
+        "value": "dcb8d3d1d44d2da16e67498fe2d4fd85",
+        "algo": 2
+      }
+    ],
+    "fileDate": "2026-01-19T20:55:48.043Z",
+    "fileLength": 28832,
+    "downloadCount": 168,
+    "fileSizeOnDisk": 58974,
+    "downloadUrl": null,
+    "gameVersions": [
+      "Early Access"
+    ],
+    "sortableGameVersions": [
+      {
+        "gameVersionName": "Early Access",
+        "gameVersionPadded": "0",
+        "gameVersion": "",
+        "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+        "gameVersionTypeId": 65437
+      }
+    ],
+    "dependencies": [],
+    "alternateFileId": 0,
+    "isServerPack": false,
+    "fileFingerprint": 2571347212,
+    "modules": [
+      {
+        "name": "Common",
+        "fingerprint": 1063086157
+      },
+      {
+        "name": "Server",
+        "fingerprint": 3426223384
+      },
+      {
+        "name": "manifest.json",
+        "fingerprint": 2226150193
+      }
+    ]
+  }
+}
