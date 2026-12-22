@@ -1,6 +1,6 @@
 {
   "name": "plugin-curseforge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "GameAP plugin to browse, install, update and manage game mods from CurseForge (Minecraft, Hytale)",
   "type": "module",
   "license": "MIT",
