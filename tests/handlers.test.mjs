@@ -428,8 +428,9 @@ describe("install / toggle / reconcile / uninstall", () => {
     const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
     expect(list.json.unmanaged.map((u) => u.filename)).toContain("rogue.jar");
     expect(list.json.unmanaged.map((u) => u.filename)).toContain("rogue.zip");
-    // No adoption in v1: nothing was downloaded from the server dir.
-    expect(mock.callsFor("gameap-nodefs", "download").length).toBe(0);
+    // Adoption reads each candidate once; these tiny jars match nothing on
+    // CurseForge (the mock 404s the fingerprint lookup) and stay unmanaged.
+    expect(mock.callsFor("gameap-nodefs", "download").length).toBeGreaterThan(0);
   });
 });
 

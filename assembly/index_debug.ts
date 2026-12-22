@@ -24,6 +24,7 @@ import {
 } from "./curseforge/loaders";
 import { resolveGame, isSupportedGame } from "./catalog/games";
 import { stripHtmlToText } from "./core/htmltext";
+import { fingerprintOf } from "./core/fingerprint";
 
 // __test_sha1(ptr,size) -> packed hex string of the sha1 of the input bytes.
 export function __test_sha1(ptr: u32, size: u32): u64 {
@@ -221,4 +222,14 @@ export function __test_cf_game(ptr: u32, size: u32): u64 {
 export function __test_html_text(ptr: u32, size: u32): u64 {
   const html = String.UTF8.decode(viewBytes(ptr, size).slice().buffer);
   return packOwned(Uint8Array.wrap(String.UTF8.encode(stripHtmlToText(html))));
+}
+
+// __test_cf_fingerprint(ptr,size) -> packed JSON {fingerprint: u32}.
+export function __test_cf_fingerprint(ptr: u32, size: u32): u64 {
+  const fp = fingerprintOf(viewBytes(ptr, size));
+  const w = new JsonWriter();
+  w.beginObj();
+  w.key("fingerprint"); w.uint(<u64>fp);
+  w.endObj();
+  return packOwned(w.toBytes());
 }

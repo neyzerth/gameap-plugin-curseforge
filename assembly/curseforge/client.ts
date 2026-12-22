@@ -17,7 +17,8 @@ import { encodeComponent } from "../core/url";
 import { ApiError } from "../http/response";
 import { getApiKey } from "../settings";
 import { CfFile, CfMod, CfSearchResult } from "./types";
-import { parseFileBytes, parseFilesBytes, parseModBytes, parseSearchBytes } from "./parse";
+import { parseFile, parseFileBytes, parseFilesBytes, parseModBytes, parseSearchBytes } from "./parse";
+import { parseJson, JKind } from "../json/parser";
 
 export const CF_BASE: string = "https://api.curseforge.com/v1";
 
@@ -288,6 +289,48 @@ export function getFile(modId: string, fileId: string): CfFile | null {
     return null;
   }
   return parseFileBytes(r.body);
+}
+
+// --- fingerprint lookup (unmanaged-file adoption, Fase 6) -------------------
+
+export class CfFingerprintMatch {
+  file: CfFile | null = null;
+  exact: bool = false;
+}
+
+// POST /fingerprints/{gameId} {"fingerprints":[...]} -> exactMatches[] of
+// {file, latestFile}. Returns the first exact match as (file, latestFile),
+// or null when nothing matches / the call fails. The caller picks `file`
+// (the installed bytes) and may fall back to `latestFile`.
+export function matchByFingerprint(gameId: i32, fingerprint: u32): CfFingerprintMatch | null {
+  const body = "{\"fingerprints\":[" + fingerprint.toString() + "]}";
+  const r = cfPostJson(fingerprintsUrl(gameId), body);
+  if (!r.ok()) {
+    return null;
+  }
+  const root = parseJson(r.body);
+  if (root === null) {
+    return null;
+  }
+  const data = root.get("data");
+  if (data === null || !data.isObj()) {
+    return null;
+  }
+  const exact = data.get("exactMatches");
+  if (exact === null || exact.kind != JKind.Arr || exact.length() == 0) {
+    return null;
+  }
+  const first = exact.at(0);
+  if (first === null || !first.isObj()) {
+    return null;
+  }
+  const out = new CfFingerprintMatch();
+  out.exact = true;
+  const f = first.get("file");
+  if (f !== null && f.isObj()) {
+    out.file = parseFile(f);
+  }
+  return out.file !== null ? out : null;
 }
 
 export function listFiles(

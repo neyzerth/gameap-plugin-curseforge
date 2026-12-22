@@ -179,6 +179,11 @@ export async function loadPlugin(mock = new HostMock()) {
     return new TextDecoder().decode(res.bytes);
   }
 
+  function testCfFingerprint(bytes) {
+    const res = callRaw("__test_cf_fingerprint", bytes);
+    return JSON.parse(new TextDecoder().decode(res.bytes)).fingerprint;
+  }
+
   return {
     mock,
     instance,
@@ -195,6 +200,7 @@ export async function loadPlugin(mock = new HostMock()) {
     testCfLoader,
     testCfGame,
     testHtmlText,
+    testCfFingerprint,
     callRaw,
   };
 }
