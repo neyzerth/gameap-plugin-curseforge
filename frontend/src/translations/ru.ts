@@ -2,7 +2,7 @@ export default {
   tab_label: "Modrinth",
   "abilities.manage": "Управление модами и плагинами Minecraft (Modrinth)",
 
-  settings_title: "CurseForge — ключ API",
+  settings_title: "Настройки CurseForge",
   settings_intro:
     "Для каталога CurseForge нужен личный ключ API (бесплатно на console.curseforge.com). Он хранится в зашифрованном виде в секретах плагина панели — никогда в репозитории или в .wasm.",
   settings_placeholder: "Вставьте ключ API CurseForge",

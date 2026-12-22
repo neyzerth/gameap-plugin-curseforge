@@ -2,7 +2,7 @@ export default {
   tab_label: "Modrinth",
   "abilities.manage": "Manage Minecraft mods and plugins (Modrinth)",
 
-  settings_title: "CurseForge — API key",
+  settings_title: "CurseForge Config",
   settings_intro:
     "The CurseForge catalogue needs a personal API key (free at console.curseforge.com). It is stored encrypted in the panel's plugin secrets — never in the repository or the .wasm.",
   settings_placeholder: "Paste your CurseForge API key",

@@ -61,13 +61,18 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { providePluginTrans } from "@gameap/plugin-sdk";
+import { usePluginTrans } from "@gameap/plugin-sdk";
 import { NInput } from "naive-ui";
 import { getSettings, saveApiKey, deleteApiKey, verifyApiKey, apiErrorMessage } from "../api/plugin";
 import type { SettingsResponse } from "../types";
 
-const props = defineProps<{ pluginId: string }>();
-const { trans } = providePluginTrans(props.pluginId);
+// A routed plugin page gets no `pluginId` prop: PluginRouteWrapper only
+// forwards $attrs (route params), and the panel's plugin context exposes the
+// id via route.meta.pluginId. The provided i18n context does the lookup
+// itself; providePluginTrans(PLUGIN_ID) with an empty prop would find no
+// translations and render raw keys.
+const { trans } = usePluginTrans();
+const PLUGIN_ID = "curseforge";
 
 const loading = ref(true);
 const busy = ref(false);
@@ -81,7 +86,7 @@ async function load(): Promise<void> {
     loading.value = true;
     error.value = "";
     try {
-        settings.value = await getSettings(props.pluginId);
+        settings.value = await getSettings(PLUGIN_ID);
     } catch (e) {
         error.value = apiErrorMessage(e, trans("load_failed"));
     } finally {
@@ -94,7 +99,7 @@ async function save(): Promise<void> {
     error.value = "";
     verifyStatus.value = "";
     try {
-        settings.value = await saveApiKey(props.pluginId, newKey.value.trim());
+        settings.value = await saveApiKey(PLUGIN_ID, newKey.value.trim());
         newKey.value = "";
     } catch (e) {
         error.value = apiErrorMessage(e, trans("op_failed"));
@@ -108,7 +113,7 @@ async function remove(): Promise<void> {
     error.value = "";
     verifyStatus.value = "";
     try {
-        settings.value = await deleteApiKey(props.pluginId);
+        settings.value = await deleteApiKey(PLUGIN_ID);
     } catch (e) {
         error.value = apiErrorMessage(e, trans("op_failed"));
     } finally {
@@ -120,7 +125,7 @@ async function verify(): Promise<void> {
     busy.value = true;
     error.value = "";
     try {
-        const res = await verifyApiKey(props.pluginId);
+        const res = await verifyApiKey(PLUGIN_ID);
         verifyOk.value = res.ok;
         verifyStatus.value = trans(res.ok ? "settings_verify_ok" : `settings_verify_${res.status}`) || res.status;
     } catch (e) {
