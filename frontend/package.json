@@ -1,7 +1,7 @@
 {
-  "name": "minecraft-modrinth-plugin",
+  "name": "curseforge-plugin-frontend",
   "version": "0.1.0",
-  "description": "GameAP Minecraft Modrinth plugin frontend",
+  "description": "GameAP CurseForge plugin frontend",
   "type": "module",
   "main": "./dist/plugin.js",
   "scripts": {

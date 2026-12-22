@@ -8,7 +8,7 @@ import { S, enc, dec } from "./proto.mjs";
 import { HostMock } from "./hostmock.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const WASM_PATH = resolve(here, "..", "..", "build", "minecraft-modrinth.debug.wasm");
+const WASM_PATH = resolve(here, "..", "..", "build", "curseforge.debug.wasm");
 
 const ERR_BIT = 0x80000000;
 

@@ -1,7 +1,7 @@
 {
-  "name": "plugin-minecraft-modrinth",
+  "name": "plugin-curseforge",
   "version": "0.1.0",
-  "description": "GameAP plugin to browse, install, update and manage Minecraft mods and plugins from Modrinth",
+  "description": "GameAP plugin to browse, install, update and manage game mods from CurseForge (Minecraft, Hytale)",
   "type": "module",
   "license": "MIT",
   "scripts": {

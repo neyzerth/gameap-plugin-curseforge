@@ -36,7 +36,7 @@ export function getInfo(): PluginInfo {
     PLUGIN_DESCRIPTION,
     PLUGIN_AUTHOR,
     "MIT",
-    "https://github.com/gameap/plugin-minecraft-modrinth",
+    "https://github.com/neyzerth/gameap-plugin-curseforge",
     [],
     API_VERSION
   );
@@ -78,7 +78,7 @@ export function getHttpRoutes(): GetHTTPRoutesResponse {
 
 export function serverAbilities(): GetServerAbilitiesResponse {
   const abilities: ServerAbility[] = [
-    new ServerAbility(ABILITY_MANAGE, "Manage Minecraft mods and plugins (Modrinth)"),
+    new ServerAbility(ABILITY_MANAGE, "Manage game mods from CurseForge"),
   ];
   return new GetServerAbilitiesResponse(abilities);
 }

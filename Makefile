@@ -24,5 +24,5 @@ test-frontend:
 	cd frontend && npm test
 
 clean:
-	rm -f minecraft-modrinth.wasm minecraft-modrinth.wasm.asc
+	rm -f curseforge.wasm curseforge.wasm.asc
 	rm -rf build frontend/dist

@@ -1,14 +1,14 @@
 {
   "targets": {
     "debug": {
-      "outFile": "build/minecraft-modrinth.debug.wasm",
-      "textFile": "build/minecraft-modrinth.debug.wat",
+      "outFile": "build/curseforge.debug.wasm",
+      "textFile": "build/curseforge.debug.wat",
       "sourceMap": true,
       "debug": true
     },
     "release": {
-      "outFile": "minecraft-modrinth.wasm",
-      "textFile": "build/minecraft-modrinth.wat",
+      "outFile": "curseforge.wasm",
+      "textFile": "build/curseforge.wat",
       "sourceMap": false,
       "optimizeLevel": 3,
       "shrinkLevel": 1,

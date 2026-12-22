@@ -11,8 +11,8 @@ describe("ABI surface", () => {
   it("returns plugin info with the stable id", async () => {
     const p = await loadPlugin();
     const info = p.getInfo();
-    expect(info.id).toBe("dshdabjp2l73a");
-    expect(info.name).toBe("Minecraft Modrinth");
+    expect(info.id).toBe("curseforge");
+    expect(info.name).toBe("CurseForge");
     expect(info.apiVersion).toBe("1");
   });
 
