@@ -16,4 +16,15 @@ describe.skipIf(!existsSync(distJs))("frontend bundle embedding", () => {
     expect(fb.hasBundle).toBe(true);
     expect(Buffer.from(fb.bundle).equals(expected)).toBe(true);
   });
+
+  it("wraps the whole bundle in an IIFE returning the plugin definition", async () => {
+    // The panel concatenates every plugin's bundle into one module
+    // (/plugins.js). Without the IIFE, minified top-level names collide
+    // ("Identifier 'o' has already been declared") and the loader gives up
+    // on the whole file — including this plugin's menu item.
+    const code = readFileSync(distJs, "utf8");
+    expect(code.startsWith("const curseForgePlugin = (function() {")).toBe(true);
+    expect(code.trimEnd().endsWith("export { curseForgePlugin };")).toBe(true);
+    expect(code).toContain("return $0;\n})();");
+  });
 });

@@ -62,7 +62,14 @@ function wrapInIIFEPlugin() {
             for (const fileName of Object.keys(bundle)) {
                 const chunk = bundle[fileName];
                 if (chunk.type === 'chunk' && chunk.code) {
-                    const exportMatch = chunk.code.match(/export\s*\{\s*(\w+)\s+as\s+(\w+)\s*\};?\s*$/s);
+                    // The bundle ends with a multi-line re-export block
+                    // (`export {\n  $0 as curseForgePlugin\n};`). `\w+` would
+                    // match `$0` only if `$` counted (\w excludes it), so the
+                    // original pattern silently never matched and the IIFE
+                    // wrap never ran — every top-level name then collided
+                    // with the other plugins' when the panel concatenated
+                    // the bundles ("Identifier 'o' has already been declared").
+                    const exportMatch = chunk.code.match(/export\s*\{\s*([A-Za-z_$][\w$]*)\s+as\s+([A-Za-z_$][\w$]*)\s*\};?\s*$/s);
                     if (exportMatch) {
                         const [fullExport, internalName, exportedName] = exportMatch;
                         const codeWithoutExport = chunk.code.replace(fullExport, '').trim();
