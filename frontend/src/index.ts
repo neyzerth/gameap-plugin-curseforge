@@ -7,7 +7,7 @@ import { translations } from "./translations";
 export const curseForgePlugin: PluginDefinition = {
   id: "curseforge",
   name: "CurseForge",
-  version: "0.5.0",
+  version: "0.5.1",
   apiVersion: "1.0",
   description: "Browse, install, update and manage game mods from CurseForge (Minecraft, Hytale)",
   author: "neyzerth",

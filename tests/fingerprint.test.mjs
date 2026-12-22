@@ -32,6 +32,20 @@ describe("curseforge fingerprint", () => {
     const bytes = readFileSync(jarPath);
     expect(p.testCfFingerprint(bytes)).toBe(3449005860);
   });
+
+  it("two-pass windowed streaming equals one-shot for any input", async () => {
+    const p = await loadPlugin();
+    const cases = [
+      new TextEncoder().encode("abcd\nefgh\tijk "),
+      new TextEncoder().encode("a"),
+      new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 32, 255, 254]),
+      new Uint8Array(1027).map((_, i) => (i * 31) & 0xff),
+    ];
+    for (const bytes of cases) {
+      const out = p.testCfFingerprintStream(bytes);
+      expect(out.streamed).toBe(out.one_shot);
+    }
+  });
 });
 
 // Adoption flow: a jar already in mods/ with no KV record is identified by
@@ -147,7 +161,7 @@ describe("unmanaged adoption by fingerprint", () => {
     const first = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
     expect(first.json.unmanaged.map((u) => u.filename)).toContain("mystery.jar");
     const afterFirst = mock.callsFor("gameap-nodefs", "download").length;
-    expect(afterFirst).toBe(1);
+    expect(afterFirst).toBe(2); // two passes (count + hash) over the one window
 
     const second = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
     expect(second.json.unmanaged.map((u) => u.filename)).toContain("mystery.jar");
@@ -155,9 +169,52 @@ describe("unmanaged adoption by fingerprint", () => {
     expect(mock.callsFor("gameap-nodefs", "download").length).toBe(afterFirst);
   });
 
+  it("adopts a jar larger than one window, read window-by-window", async () => {
+    // 12 MB span: past the old single-read 10 MB cap, and past one 8 MB
+    // window, so adoption must page through it (two passes).
+    const bigJar = fileFixture({
+      id: 6001,
+      modId: 6002,
+      filename: "big-existing.jar",
+      size: 12 * 1024 * 1024,
+      gameVersions: ["1.20.1", "Fabric"],
+      downloadUrl: "https://edge.forgecdn.net/files/big-existing.jar",
+    });
+    const bigRecord = modFixture({ id: 6002, name: "Big Existing", slug: "big-existing", latestFiles: [bigJar.json] });
+    const mock = mcMock();
+    mock.putFile(2, "/srv/servers/mc/mods/big-existing.jar", bigJar.content);
+    let windowed = false;
+    mock.fetchHandler = (req) => {
+      if (req.url.startsWith(`${CF_BASE}/fingerprints/`))
+        return { statusCode: 200, body: jsonBytes({ data: { exactMatches: [{ file: bigJar.json, latestFile: bigJar.json }] } }) };
+      if (req.url === `${CF_BASE}/mods/6002`) return { statusCode: 200, body: jsonBytes({ data: bigRecord }) };
+      return { statusCode: 404, body: jsonBytes({ error: "nf" }) };
+    };
+    const p = await loadPlugin(mock);
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.status).toBe(200);
+    const adopted = list.json.mods.find((m) => m.project_id === "6002");
+    expect(adopted).toBeTruthy();
+    expect(adopted.name).toBe("Big Existing");
+    expect(adopted.filename).toBe("big-existing.jar");
+    expect(list.json.unmanaged).toHaveLength(0);
+
+    // Two passes over two windows each (12 MB / 8 MB): at least 4 nodefs
+    // download calls, and at least one carried a nonzero offset.
+    const downloads = mock.callsFor("gameap-nodefs", "download");
+    expect(downloads.length).toBeGreaterThanOrEqual(4);
+    windowed = downloads.some((d) => d.req.offset && Number(d.req.offset) > 0);
+    expect(windowed).toBe(true);
+
+    const kv = JSON.parse(new TextDecoder().decode(mock.storage.get("server:5:installed")));
+    const rec = kv.find((r) => r.project_id === "6002");
+    expect(rec.sha1).toBe(sha1(bigJar.content));
+  });
+
   it("does not read jars larger than the identify cap", async () => {
     const mock = mcMock();
-    mock.putFile(2, "/srv/servers/mc/mods/huge.jar", new Uint8Array(10 * 1024 * 1024 + 1));
+    mock.putFile(2, "/srv/servers/mc/mods/huge.jar", new Uint8Array(64 * 1024 * 1024 + 1));
     mock.fetchHandler = () => {
       throw new Error("must not fingerprint an oversized jar");
     };

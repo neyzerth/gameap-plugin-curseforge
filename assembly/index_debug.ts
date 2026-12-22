@@ -24,7 +24,7 @@ import {
 } from "./curseforge/loaders";
 import { resolveGame, isSupportedGame } from "./catalog/games";
 import { stripHtmlToText } from "./core/htmltext";
-import { fingerprintOf } from "./core/fingerprint";
+import { fingerprintOf, Fingerprinter, countFiltered } from "./core/fingerprint";
 
 // __test_sha1(ptr,size) -> packed hex string of the sha1 of the input bytes.
 export function __test_sha1(ptr: u32, size: u32): u64 {
@@ -230,6 +230,35 @@ export function __test_cf_fingerprint(ptr: u32, size: u32): u64 {
   const w = new JsonWriter();
   w.beginObj();
   w.key("fingerprint"); w.uint(<u64>fp);
+  w.endObj();
+  return packOwned(w.toBytes());
+}
+
+// __test_cf_fingerprint_stream(ptr,size,chunkSize=0) -> packed JSON
+// {one_shot, streamed}: fingerprintOf vs two-pass windowed Fingerprinter
+// fed in chunkSize slices (0 = 3 bytes, deliberately unaligned). The two
+// must agree for any input — that is the property the windowed adoption
+// read relies on for files past one host read.
+export function __test_cf_fingerprint_stream(ptr: u32, size: u32): u64 {
+  const bytes = viewBytes(ptr, size);
+  const oneShot = fingerprintOf(bytes);
+  const chunkSize: i32 = 3;
+  // Pass 1: filtered length, window by window.
+  let filtered: u32 = 0;
+  for (let off = 0; off < bytes.length; off += chunkSize) {
+    const end = off + chunkSize < bytes.length ? off + chunkSize : bytes.length;
+    filtered += countFiltered(bytes.subarray(off, end));
+  }
+  // Pass 2: hash with the seed known.
+  const hasher = new Fingerprinter(filtered);
+  for (let off = 0; off < bytes.length; off += chunkSize) {
+    const end = off + chunkSize < bytes.length ? off + chunkSize : bytes.length;
+    hasher.update(bytes.subarray(off, end));
+  }
+  const w = new JsonWriter();
+  w.beginObj();
+  w.key("one_shot"); w.uint(<u64>oneShot);
+  w.key("streamed"); w.uint(<u64>hasher.finish());
   w.endObj();
   return packOwned(w.toBytes());
 }

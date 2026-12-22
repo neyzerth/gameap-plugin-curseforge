@@ -296,6 +296,18 @@ export class HostMock {
     this.record("gameap-nodefs", "download", req);
     const f = this.files.get(`${req.nodeId}:${req.path}`);
     if (!f) return enc(S.sdkNodefs.DownloadResponseSchema, { error: "file not found" });
-    return enc(S.sdkNodefs.DownloadResponseSchema, { content: f.content });
+    const offset = req.offset ? Number(req.offset) : 0;
+    const length = req.length ? Number(req.length) : 0;
+    const total = f.content.length;
+    if (offset >= total && total > 0) {
+      return enc(S.sdkNodefs.DownloadResponseSchema, { content: new Uint8Array(0), offset: BigInt(offset), totalSize: BigInt(total) });
+    }
+    const end = length > 0 ? Math.min(total, offset + length) : total;
+    const window = offset === 0 && end === total ? f.content : f.content.slice(offset, end);
+    return enc(S.sdkNodefs.DownloadResponseSchema, {
+      content: window,
+      offset: BigInt(offset),
+      totalSize: BigInt(total),
+    });
   }
 }

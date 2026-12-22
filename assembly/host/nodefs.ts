@@ -77,9 +77,22 @@ export function getFileInfo(nodeId: u64, path: string): GetFileInfoResponse | nu
   );
 }
 
-// Read a file's full contents from the node. The host caps the returned body the
-// same way it caps HTTP fetches, so callers must guard by size before requesting a
-// large file (there is no ranged variant of this call).
+// Read one window of a file: bytes [offset, offset+length) of the node's
+// file. The host caps each window at the inline limit (32M by default), so
+// callers page through large files instead of one whole-file read. An
+// offset at/past EOF answers empty content with totalSize set.
+export function downloadWindow(nodeId: u64, path: string, offset: u64, length: u64): DownloadResponse | null {
+  const req = new DownloadRequest(nodeId, path, offset, length);
+  const bytes = encodeReq<DownloadRequest>(req, DownloadRequest.encode);
+  return decodeResp<DownloadResponse>(
+    host_nodefs_download(<u32>bytes.dataStart, <u32>bytes.length),
+    DownloadResponse.decode
+  );
+}
+
+// Read a file's full contents from the node. The host caps any single
+// inline payload (32M by default); for larger files use downloadWindow
+// paging or the panel's streaming endpoints.
 export function download(nodeId: u64, path: string): DownloadResponse | null {
   const req = new DownloadRequest(nodeId, path);
   const bytes = encodeReq<DownloadRequest>(req, DownloadRequest.encode);

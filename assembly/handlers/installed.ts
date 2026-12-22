@@ -5,10 +5,11 @@
 //
 // Unmanaged files (in mods/ but with no KV record) are adopted when
 // CurseForge can identify them by content fingerprint (MurmurHash2 via
-// POST /fingerprints/{gameId}, core/fingerprint.ts). Files larger than the
-// host's single-read cap stay unmanaged (there is no ranged nodefs
-// download); a negative cache (filename+size) keeps an unrecognised file
-// from being re-read and re-hashed on every load.
+// POST /fingerprints/{gameId}, core/fingerprint.ts). Large files are read
+// window-by-window and fingerprinted in two passes (count, then hash);
+// files past MAX_IDENTIFY_SIZE stay unmanaged. A negative cache
+// (filename+size) keeps an unrecognised file from being re-read and
+// re-hashed on every load.
 
 import { HTTPRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPRequest";
 import { HTTPResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPResponse";
@@ -23,16 +24,20 @@ import { CfLoaderSpec } from "../curseforge/loaders";
 import { CfFile, CfMod } from "../curseforge/types";
 import { getMod, matchByFingerprint } from "../curseforge/client";
 import { hasApiKey } from "../settings";
-import { fingerprintOf } from "../core/fingerprint";
+import { Fingerprinter, countFiltered } from "../core/fingerprint";
 import { sha1Hex } from "../core/sha1";
-import { readDir, download } from "../host/nodefs";
+import { readDir, downloadWindow } from "../host/nodefs";
 import { cacheGet, cacheSet } from "../host/cache";
 import { Budget, Clock } from "../core/budget";
 import { joinPath, DISABLED_SUFFIX } from "../core/paths";
 
-// Only files small enough to be pulled back in one host read are hashed
-// (the nodefs download has no ranged variant and the host caps the body).
-const MAX_IDENTIFY_SIZE: u64 = 10 << 20;
+// Files are read in windows of this size: comfortably under the host's
+// inline cap (32M by default), so any file up to MAX_IDENTIFY_SIZE can be
+// fingerprinted without a whole-file read.
+const WINDOW_SIZE: u64 = 8 << 20;
+// Hard ceiling on what adoption will read (two passes). Matches the
+// install ceiling (64 MB); past it, stay unmanaged.
+const MAX_IDENTIFY_SIZE: u64 = 64 << 20;
 // Cap the identification work per request so the list stays responsive;
 // anything left over is identified on a later load (adopted files drop out).
 const MAX_ADOPT_PER_CALL: i32 = 16;
@@ -252,10 +257,11 @@ function identifyUnmanaged(
   adoptPending(ctx, spec, installed, pending, out);
 }
 
-// Read one unmanaged file, fingerprint it and ask CurseForge. Returns null
-// to leave the file unmanaged. Transient failures (truncated read, large
-// file, no budget) are NOT negative-cached; a definitive no-match IS,
-// keyed by filename+size.
+// Read one unmanaged file window-by-window, fingerprint it (two passes:
+// count the filtered length, then hash — see core/fingerprint.ts) and ask
+// CurseForge. Returns null to leave the file unmanaged. Transient failures
+// (truncated read, too large, no budget) are NOT negative-cached; a
+// definitive no-match IS, keyed by filename+size.
 function tryIdentify(
   ctx: ServerCtx,
   installed: InstalledMod[],
@@ -282,13 +288,14 @@ function tryIdentify(
     return null;
   }
 
-  const dl = download(ctx.nodeId, joinPath(folderAbs, diskName));
-  if (dl === null || dl.error.length != 0 || dl.content === null || <u64>dl.content.length != size) {
-    // Transient (host truncated or errored): do not negative-cache.
+  const path = joinPath(folderAbs, diskName);
+  const fpResult = fingerprintFileWindowed(ctx.nodeId, path, size, budget);
+  if (fpResult === null) {
+    // Transient (host truncated/errored, or no time budget): retry next load.
     return null;
   }
-  const bytes = dl.content;
-  const fp = fingerprintOf(bytes);
+  const fp = fpResult.fingerprint;
+  const sha1 = fpResult.sha1;
   const match = matchByFingerprint(game.cfGameId, fp);
   if (match === null || match.file === null) {
     cacheSet(negKey, marker(), NEG_TTL_SECONDS);
@@ -303,7 +310,79 @@ function tryIdentify(
   if (findByProject(installed, file.modId) >= 0 || pendingIds.has(file.modId)) {
     return null;
   }
-  return new IdentifyResult(file, sha1Hex(bytes));
+  return new IdentifyResult(file, sha1);
+}
+
+class FingerprintResult {
+  fingerprint: u32;
+  sha1: string;
+  constructor(fingerprint: u32, sha1: string) {
+    this.fingerprint = fingerprint;
+    this.sha1 = sha1;
+  }
+}
+
+// Two windowed passes over the file: count the filtered length, then hash
+// with the seed known (see core/fingerprint.ts for why one pass cannot
+// work). Also accumulates the sha1 of the whole file for the KV record.
+// Returns null on any host error, short read, or budget exhaustion — the
+// caller treats all of these as transient (no negative cache).
+function fingerprintFileWindowed(nodeId: u64, path: string, size: u64, budget: Budget): FingerprintResult | null {
+  // Pass 1: filtered length.
+  let filtered: u32 = 0;
+  let offset: u64 = 0;
+  while (offset < size) {
+    if (!budget.allow(IDENTIFY_RESERVE_MS)) {
+      return null;
+    }
+    const win = downloadWindow(nodeId, path, offset, WINDOW_SIZE);
+    if (win === null || win.error.length != 0 || win.content === null) {
+      return null;
+    }
+    const got = <u64>win.content.length;
+    if (got == 0) {
+      return null;
+    }
+    filtered += countFiltered(win.content);
+    offset += got;
+  }
+
+  // Pass 2: hash with the seed, plus whole-file sha1.
+  const hasher = new Fingerprinter(filtered);
+  let shaParts = new Array<Uint8Array>();
+  offset = 0;
+  while (offset < size) {
+    if (!budget.allow(IDENTIFY_RESERVE_MS)) {
+      return null;
+    }
+    const win = downloadWindow(nodeId, path, offset, WINDOW_SIZE);
+    if (win === null || win.error.length != 0 || win.content === null) {
+      return null;
+    }
+    const got = <u64>win.content.length;
+    if (got == 0) {
+      return null;
+    }
+    hasher.update(win.content);
+    shaParts.push(win.content);
+    offset += got;
+  }
+
+  // sha1Hex takes one buffer; join the windows (bounded by MAX_IDENTIFY_SIZE).
+  let total: usize = 0;
+  for (let i = 0; i < shaParts.length; i++) {
+    total += shaParts[i].length;
+  }
+  if (<u64>total != size) {
+    return null;
+  }
+  const joined = new Uint8Array(total);
+  let at: usize = 0;
+  for (let i = 0; i < shaParts.length; i++) {
+    joined.set(shaParts[i], at);
+    at += shaParts[i].length;
+  }
+  return new FingerprintResult(hasher.finish(), sha1Hex(joined));
 }
 
 function adoptPending(
