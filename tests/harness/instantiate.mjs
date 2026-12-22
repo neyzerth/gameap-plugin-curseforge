@@ -184,11 +184,6 @@ export async function loadPlugin(mock = new HostMock()) {
     return JSON.parse(new TextDecoder().decode(res.bytes)).fingerprint;
   }
 
-  function testCfFingerprintStream(bytes) {
-    const res = callRaw("__test_cf_fingerprint_stream", bytes);
-    return JSON.parse(new TextDecoder().decode(res.bytes));
-  }
-
   return {
     mock,
     instance,
@@ -206,7 +201,6 @@ export async function loadPlugin(mock = new HostMock()) {
     testCfGame,
     testHtmlText,
     testCfFingerprint,
-    testCfFingerprintStream,
     callRaw,
   };
 }
