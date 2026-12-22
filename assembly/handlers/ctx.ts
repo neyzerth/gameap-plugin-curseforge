@@ -1,7 +1,8 @@
-// Resolves and validates the server a request targets: server exists, its game is
-// Minecraft, and (for filesystem operations) its node and absolute directory.
+// Resolves and validates the server a request targets: server exists, its game
+// is supported, and (for filesystem operations) its node and absolute directory.
 
 import { getServer, getGame, getNode } from "../host/entities";
+import { isSupportedGame } from "../catalog/games";
 import { joinPath } from "../core/paths";
 import { ErrBox } from "../http/response";
 
@@ -56,8 +57,8 @@ export class ServerCtx {
       return null;
     }
 
-    if (game.engine.toLowerCase() != "minecraft") {
-      ErrBox.set(422, "UNSUPPORTED_GAME", "this plugin supports Minecraft servers only");
+    if (!isSupportedGame(game.code)) {
+      ErrBox.set(422, "UNSUPPORTED_GAME", "this plugin supports Minecraft and Hytale servers only");
       return null;
     }
 

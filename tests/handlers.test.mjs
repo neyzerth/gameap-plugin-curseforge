@@ -99,6 +99,28 @@ describe("state", () => {
     expect(res.status).toBe(422);
     expect(res.json.code).toBe("UNSUPPORTED_GAME");
   });
+
+  it("accepts hytale: implicit loader, version from version.txt", async () => {
+    const mock = new HostMock()
+      .addServer(10, { gameId: "hytale", dsId: 1, dir: "servers/hy" })
+      .addGame("hytale", "hytale")
+      .addNode(1, "/srv")
+      .putFile(1, "/srv/servers/hy/version.txt", new TextEncoder().encode("0.8.1\n"));
+    mock.files.set("1:/srv/servers/hy/mods", { content: new Uint8Array(0), type: 1 });
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      method: "GET",
+      path: "/servers/10/state",
+      pathParams: { id: "10" },
+      query: { loader: "paper" }, // ignored for Hytale
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.game.code).toBe("hytale");
+    expect(res.json.loader.value).toBe("hytale");
+    expect(res.json.loader.supported).toBe(true);
+    expect(res.json.loader.folder).toBe("mods");
+    expect(res.json.game_version).toBe("0.8.1");
+  });
 });
 
 describe("search proxy", () => {

@@ -32,6 +32,8 @@ export interface StateResponse {
   plugin_version: string;
   installed_count: number;
   api_key_configured?: boolean;
+  // Hytale only: the version read from the server's version.txt.
+  game_version?: string;
   loader: LoaderInfo | null;
   folder_exists?: boolean;
 }

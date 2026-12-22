@@ -1,5 +1,5 @@
 export default {
-  tab_label: "Modrinth",
+  tab_label: "CurseForge",
   "abilities.manage": "Manage Minecraft mods and plugins (Modrinth)",
 
   settings_title: "CurseForge Config",
@@ -33,7 +33,7 @@ export default {
     "4. Press Save, then Verify. The token from legacy.curseforge.com/account/api-tokens is a different credential (for uploading to your own projects) and will not work here.",
   tutorial_image_alt: "CurseForge for Studios console: API keys page with the copy button highlighted",
 
-  not_minecraft: "This tab is available only for Minecraft servers.",
+  not_supported: "This tab is available only for Minecraft and Hytale servers.",
   vanilla_title: "No mod loader configured",
   vanilla_text:
     "This server runs vanilla Minecraft. Install a mod loader (Fabric, Forge, Paper, …) via the server's Mod setting to browse and install content from Modrinth.",

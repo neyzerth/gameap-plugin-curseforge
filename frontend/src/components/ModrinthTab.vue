@@ -1,8 +1,8 @@
 <template>
     <div class="mt-2">
-        <n-card v-if="!isMinecraft" size="small">
+        <n-card v-if="!isSupported" size="small">
             <div class="py-10">
-                <n-empty :description="trans('not_minecraft')" size="small" />
+                <n-empty :description="trans('not_supported')" size="small" />
             </div>
         </n-card>
 
@@ -55,8 +55,8 @@
                         <CatalogList
                             :plugin-id="pluginId"
                             :server-id="serverId"
-                            :loader="loaderValue"
-                            :game-version="effectiveVersion"
+                            :loader="effectiveLoader"
+                            :game-version="effectiveGameVersion"
                             :installed-ids="installedIds"
                             @install="onRequestInstall"
                             @open-versions="onOpenVersions"
@@ -72,8 +72,8 @@
                             ref="installedRef"
                             :plugin-id="pluginId"
                             :server-id="serverId"
-                            :loader="loaderValue"
-                            :game-version="effectiveVersion"
+                            :loader="effectiveLoader"
+                            :game-version="effectiveGameVersion"
                             @open-versions="onOpenVersions"
                             @open-details="onOpenDetailsFromInstalled"
                             @updated="onInstalledUpdated"
@@ -85,8 +85,8 @@
                     v-model:show="versionsOpen"
                     :plugin-id="pluginId"
                     :server-id="serverId"
-                    :loader="loaderValue"
-                    :game-version="effectiveVersion"
+                    :loader="effectiveLoader"
+                    :game-version="effectiveGameVersion"
                     :project="versionsProject"
                     :name="versionsName"
                     :installed-version-id="versionsInstalledId"
@@ -105,8 +105,8 @@
                     v-model:show="detailsOpen"
                     :plugin-id="pluginId"
                     :server-id="serverId"
-                    :loader="loaderValue"
-                    :game-version="effectiveVersion"
+                    :loader="effectiveLoader"
+                    :game-version="effectiveGameVersion"
                     :project-id="detailsCtx.projectId"
                     :title="detailsCtx.title"
                     :author="detailsCtx.author"
@@ -190,11 +190,17 @@ const detailsOpen = ref(false);
 const detailsCtx = ref<DetailsCtx>({ ...EMPTY_DETAILS });
 
 const engine = ref<string>((props.server?.game?.engine || "").toLowerCase());
-const isMinecraft = computed(() => {
-    if (!engine.value) {
+const gameCode = ref<string>((props.server?.game?.code || "").toLowerCase());
+function isSupportedEngine(e: string): boolean {
+    // The tab is gated by checkGame codes [minecraft, hytale]; engine is a
+    // second signal only (Hytale's engine is not named "minecraft").
+    return e === "minecraft" || e === "hytale";
+}
+const isSupported = computed(() => {
+    if (!engine.value && !gameCode.value) {
         return true; // trust the tab-level checkGame gate while the server loads
     }
-    return engine.value === "minecraft";
+    return isSupportedEngine(engine.value) || gameCode.value === "minecraft" || gameCode.value === "hytale";
 });
 
 // `mod`/`version` live in the server's merged `aliases` map (game-mod defaults +
@@ -233,6 +239,9 @@ async function detect(): Promise<void> {
         if (details.game && details.game.engine) {
             engine.value = details.game.engine.toLowerCase();
         }
+        if (details.game && details.game.code) {
+            gameCode.value = details.game.code.toLowerCase();
+        }
     } catch (_error) {
         // Fall back to the prop-derived values already in place.
     }
@@ -250,6 +259,11 @@ async function loadState(): Promise<void> {
     }
 }
 
+// The effective loader/game version for child components: Hytale has no `mod`
+// var, so once /state answers, prefer its implicit values.
+const effectiveLoader = computed(() => state.value?.loader?.value || loaderValue.value);
+const effectiveGameVersion = computed(() => state.value?.game_version || effectiveVersion.value);
+
 // Fetch the installed project ids at the tab level so the catalogue shows "Installed"
 // markers immediately — without waiting for the Installed pane to be opened (naive-ui
 // only mounts that pane, and thus its refresh, when it becomes active). Safe to call
@@ -260,7 +274,7 @@ async function loadInstalledIds(): Promise<void> {
         return;
     }
     try {
-        const res = await getInstalled(props.pluginId, props.serverId, loaderValue.value);
+        const res = await getInstalled(props.pluginId, props.serverId, effectiveLoader.value);
         installedMods.value = (res.mods || []).map((m) => ({ project_id: m.project_id, version_id: m.version_id }));
     } catch (_error) {
         // The catalogue still works without installed markers; ignore load errors.
@@ -348,8 +362,8 @@ function onUninstallFromDetails(projectId: string, name: string): void {
 
 function onRequestInstall(projectId: string, versionId?: string): void {
     pendingRequest.value = {
-        loader: loaderValue.value,
-        game_version: effectiveVersion.value,
+        loader: effectiveLoader.value,
+        game_version: effectiveGameVersion.value,
         project_id: projectId,
         version_id: versionId,
     };

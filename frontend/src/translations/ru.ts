@@ -1,5 +1,5 @@
 export default {
-  tab_label: "Modrinth",
+  tab_label: "CurseForge",
   "abilities.manage": "Управление модами и плагинами Minecraft (Modrinth)",
 
   settings_title: "Настройки CurseForge",
@@ -33,7 +33,7 @@ export default {
     "4. Нажмите «Сохранить», затем «Проверить». Токен с legacy.curseforge.com/account/api-tokens — это другая учётная запись (для загрузки в ваши проекты), здесь он не работает.",
   tutorial_image_alt: "Консоль CurseForge for Studios: страница API keys с выделенной кнопкой копирования",
 
-  not_minecraft: "Вкладка доступна только для серверов Minecraft.",
+  not_supported: "Вкладка доступна только для серверов Minecraft и Hytale.",
   vanilla_title: "Загрузчик модов не настроен",
   vanilla_text:
     "Сервер работает на «ванильном» Minecraft. Укажите загрузчик модов (Fabric, Forge, Paper и т.д.) в настройке «Mod» сервера, чтобы устанавливать контент из Modrinth.",
