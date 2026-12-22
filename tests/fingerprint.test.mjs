@@ -212,6 +212,37 @@ describe("unmanaged adoption by fingerprint", () => {
     expect(rec.sha1).toBe(sha1(bigJar.content));
   });
 
+  it("stays responsive with many large unmanaged jars (deadline regression)", async () => {
+    // Regression (0.5.1): 14 unmanaged jars up to 45MB, adopt 4 per call at
+    // most and re-check the budget inside each window, so the handler
+    // always answers well inside the host's 30s guest deadline instead of
+    // getting the plugin disabled (settings included). The remaining
+    // jars adopt on later loads.
+    const mock = mcMock();
+    const N = 14;
+    for (let i = 0; i < N; i++) {
+      mock.putFile(2, `/srv/servers/mc/mods/many-${i}.jar`, new Uint8Array(12 * 1024 * 1024));
+    }
+    mock.fetchHandler = (req) => {
+      if (req.url.startsWith(`${CF_BASE}/fingerprints/`))
+        return { statusCode: 200, body: jsonBytes({ data: { exactMatches: [] } }) };
+      return { statusCode: 404, body: jsonBytes({ error: "nf" }) };
+    };
+    const p = await loadPlugin(mock);
+
+    const list = p.http({ path: "/servers/5/mods", pathParams: { id: "5" }, query: { loader: "fabric" } });
+    expect(list.status).toBe(200);
+    // Every jar is still listed as unmanaged (no matches in this mock),
+    // but the response came back instead of running unbounded.
+    expect(list.json.unmanaged).toHaveLength(N);
+    // NOTE: wall-clock here is the harness's own CPU (no host deadline in
+    // the mock, and the guest budget clock is fake), so elapsed time is
+    // not asserted — what matters is the work bound below: at most
+    // MAX_ADOPT_PER_CALL (4) files hashed = 2 passes x 2 windows each.
+    const downloads = mock.callsFor("gameap-nodefs", "download");
+    expect(downloads.length).toBeLessThanOrEqual(16);
+  });
+
   it("does not read jars larger than the identify cap", async () => {
     const mock = mcMock();
     mock.putFile(2, "/srv/servers/mc/mods/huge.jar", new Uint8Array(64 * 1024 * 1024 + 1));
