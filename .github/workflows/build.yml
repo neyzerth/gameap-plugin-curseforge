@@ -59,9 +59,11 @@ jobs:
           go-version: '1.25'
 
       # gameap-proto@main does not ship the v4.5.11 protos `secrets`/`host`
-      # (nor their generated types). Mirror the .proto files from the pinned
-      # panel tag, byte-identical; generate the two missing packages into a
-      # scratch dir and copy just those, because buf's `clean: true` wipes
+      # (nor their generated types), and its committed `nodefs` binding predates
+      # the panel v4.5.11 proto (DownloadRequest/DownloadResponse lack
+      # offset/length/total_size). Mirror the .proto files from the pinned panel
+      # tag, byte-identical; generate those three packages into a scratch dir and
+      # copy them over, because buf's `clean: true` wipes
       # the committed outputs directory when generating a subset, and a full
       # `buf generate` currently breaks in the local as-proto-gen plugin under
       # Node 22 (google-protobuf mismatch). See docs/DEPENDENCIAS.md.
@@ -75,7 +77,7 @@ jobs:
           (cd assemblyscript && npm ci)
           OUT="$RUNNER_TEMP/proto-out"
           mkdir -p "$OUT"
-          for sdk in secrets host; do
+          for sdk in secrets host nodefs; do
             go run github.com/bufbuild/buf/cmd/buf@v1.72.0 generate \
               --path "proto/pkg/plugin/sdk/$sdk" \
               --template buf.gen.yaml -o "$OUT"
