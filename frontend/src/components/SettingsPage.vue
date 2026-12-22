@@ -60,15 +60,32 @@
                         <GIcon name="circle-question" /> {{ trans('tutorial_title') }}
                     </div>
                     <ol class="list-none space-y-1.5 text-sm text-stone-600 dark:text-stone-300">
-                        <li>{{ trans('tutorial_step1') }}</li>
-                        <li>{{ trans('tutorial_step2') }}</li>
-                        <li>{{ trans('tutorial_step3') }}</li>
-                        <li>{{ trans('tutorial_step4') }}</li>
+                        <li>
+                            1. <strong>{{ trans('tutorial_step1_strong') }}</strong>
+                            <a class="text-blue-500 hover:underline" href="https://console.curseforge.com" target="_blank" rel="noopener noreferrer">{{ trans('tutorial_step1_link') }}</a>.
+                        </li>
+                        <li>
+                            2. <strong>{{ trans('tutorial_step2_strong') }}</strong>
+                            {{ trans('tutorial_step2_text') }}.
+                        </li>
+                        <li>
+                            3. <strong>{{ trans('tutorial_step3_strong') }}</strong>
+                            {{ trans('tutorial_step3_text') }}
+                            <em>{{ trans('tutorial_step3_em') }}</em>
+                            <code class="font-mono text-xs bg-stone-100 dark:bg-stone-800 rounded px-1 py-0.5">$2a$10$…</code>
+                        </li>
+                        <li>
+                            4. <strong>{{ trans('tutorial_step4_strong') }}</strong>
+                            {{ trans('tutorial_step4_text') }}
+                            <a class="text-blue-500 hover:underline" href="https://legacy.curseforge.com/account/api-tokens" target="_blank" rel="noopener noreferrer">{{ trans('tutorial_step4_link') }}</a>
+                            {{ trans('tutorial_step4_warn') }}.
+                        </li>
                     </ol>
                     <img
                         :src="consoleScreenshot"
                         :alt="trans('tutorial_image_alt')"
-                        class="mt-3 w-full max-w-md rounded border border-stone-200 dark:border-stone-700"
+                        class="mt-3 rounded border border-stone-200 dark:border-stone-700"
+                        style="width: 380px; max-width: 100%; height: auto; display: block;"
                         loading="lazy"
                     />
                 </div>

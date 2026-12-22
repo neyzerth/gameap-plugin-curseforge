@@ -23,14 +23,18 @@ export default {
     "Администратор должен настроить ключ API CurseForge (Admin → CurseForge), прежде чем каталог можно будет использовать.",
   go_to_settings: "Открыть настройки",
   tutorial_title: "Как получить ключ API",
-  tutorial_step1:
-    "1. Создайте учётную запись или войдите на console.curseforge.com.",
-  tutorial_step2:
-    "2. Перейдите в раздел API keys.",
-  tutorial_step3:
-    "3. Скопируйте ключ API (значок копирования рядом с ним) и вставьте сюда полное значение. Ключ выглядит как $2a$10$…",
-  tutorial_step4:
-    "4. Нажмите «Сохранить», затем «Проверить». Токен с legacy.curseforge.com/account/api-tokens — это другая учётная запись (для загрузки в ваши проекты), здесь он не работает.",
+  tutorial_step1_strong: "Создайте учётную запись или войдите на",
+  tutorial_step1_link: "console.curseforge.com",
+  tutorial_step2_strong: "Перейдите в раздел API keys",
+  tutorial_step2_text: "в боковой панели консоли",
+  tutorial_step3_strong: "Скопируйте ключ API",
+  tutorial_step3_text: "(значок копирования рядом с ним) и вставьте сюда полное значение.",
+  tutorial_step3_em: "Ключ выглядит так:",
+  tutorial_step4_strong: "Нажмите «Сохранить», затем «Проверить».",
+  tutorial_step4_text: "Токен с",
+  tutorial_step4_link: "legacy.curseforge.com/account/api-tokens",
+  tutorial_step4_warn:
+    "— это другая учётная запись (для загрузки в ваши проекты), здесь он не работает",
   tutorial_image_alt: "Консоль CurseForge for Studios: страница API keys с выделенной кнопкой копирования",
 
   not_supported: "Вкладка доступна только для серверов Minecraft и Hytale.",

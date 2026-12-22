@@ -23,14 +23,18 @@ export default {
     "An admin must configure the CurseForge API key (Admin → CurseForge) before the catalogue can be used.",
   go_to_settings: "Open settings",
   tutorial_title: "How to get your API key",
-  tutorial_step1:
-    "1. Create an account or sign in at console.curseforge.com.",
-  tutorial_step2:
-    "2. Go to the API keys section.",
-  tutorial_step3:
-    "3. Copy your API key (the copy icon next to it) and paste the full value here. The key looks like $2a$10$…",
-  tutorial_step4:
-    "4. Press Save, then Verify. The token from legacy.curseforge.com/account/api-tokens is a different credential (for uploading to your own projects) and will not work here.",
+  tutorial_step1_strong: "Create an account or sign in at",
+  tutorial_step1_link: "console.curseforge.com",
+  tutorial_step2_strong: "Go to the API keys section",
+  tutorial_step2_text: "in the console sidebar",
+  tutorial_step3_strong: "Copy your API key",
+  tutorial_step3_text: "(the copy icon next to it) and paste the full value here.",
+  tutorial_step3_em: "The key looks like",
+  tutorial_step4_strong: "Press Save, then Verify.",
+  tutorial_step4_text: "The token from",
+  tutorial_step4_link: "legacy.curseforge.com/account/api-tokens",
+  tutorial_step4_warn:
+    "is a different credential (for uploading to your own projects) and will not work here",
   tutorial_image_alt: "CurseForge for Studios console: API keys page with the copy button highlighted",
 
   not_supported: "This tab is available only for Minecraft and Hytale servers.",
