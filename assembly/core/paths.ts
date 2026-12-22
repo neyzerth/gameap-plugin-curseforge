@@ -22,9 +22,10 @@ export function joinPath(a: string, b: string): string {
 export const DISABLED_SUFFIX: string = ".disabled";
 export const TMP_SUFFIX: string = ".gameap-tmp";
 
-// Validate a Modrinth-provided filename before it is used as a path component.
-// Returns the basename on success, or "" if the name is unsafe. The empty-string
-// result is unambiguous because a valid mod filename always ends in ".jar".
+// Validate a provided filename before it is used as a path component.
+// Returns the basename on success, or "" if the name is unsafe. The
+// empty-string result is unambiguous because a valid mod filename always
+// ends in ".jar" (Minecraft) or ".zip" (Hytale).
 export function sanitizeFileName(name: string): string {
   const n = name.length;
   if (n == 0 || n > 200) {
@@ -43,7 +44,7 @@ export function sanitizeFileName(name: string): string {
     }
   }
   const lower = name.toLowerCase();
-  if (!lower.endsWith(".jar")) {
+  if (!lower.endsWith(".jar") && !lower.endsWith(".zip")) {
     return "";
   }
   if (lower.endsWith(DISABLED_SUFFIX) || lower.endsWith(TMP_SUFFIX)) {

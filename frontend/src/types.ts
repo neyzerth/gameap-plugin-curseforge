@@ -1,5 +1,5 @@
-// Shapes exchanged with the plugin backend. Modrinth catalogue responses are passed
-// through verbatim, so those fields mirror the Modrinth v2 API.
+// Shapes exchanged with the plugin backend. Catalogue responses keep the
+// frontend contract; the backend maps CurseForge onto these shapes.
 
 export interface ServerTabProps {
   serverId: number;
@@ -23,6 +23,10 @@ export interface LoaderInfo {
   project_type: string;
   folder: string;
   modrinth_loaders: string[];
+  cf_game_id?: number;
+  cf_class_id?: number;
+  mod_loader_type?: number;
+  game_versions?: string[];
 }
 
 export interface StateResponse {
@@ -91,13 +95,15 @@ export interface ModrinthLicense {
   url?: string | null;
 }
 
-// Full project object from the Modrinth v2 /projects endpoint (passed through raw by
-// the backend). Only the fields the details modal renders are modelled here.
+// Full project object from the backend (CurseForge data mapped onto the
+// shape the details modal renders). Only the fields the modal renders are
+// modelled here.
 export interface ModrinthProject {
   id: string;
   slug: string;
   title: string;
   description: string;
+  body?: string;
   icon_url?: string | null;
   project_type: string;
   categories?: string[];
@@ -109,6 +115,7 @@ export interface ModrinthProject {
   issues_url?: string | null;
   wiki_url?: string | null;
   discord_url?: string | null;
+  website_url?: string | null;
   published?: string;
   updated?: string;
 }

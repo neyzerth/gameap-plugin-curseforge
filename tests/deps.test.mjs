@@ -1,70 +1,52 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { createHash } from "node:crypto";
 import { loadPlugin, HostMock } from "./harness/instantiate.mjs";
+import { CF_BASE, jsonBytes, fileFixture, modFixture, filesFixture } from "./harness/cf-fixtures.mjs";
 
-const BASE = "https://api.modrinth.com/v2";
-
-function sha1(bytes) {
-  return createHash("sha1").update(Buffer.from(bytes)).digest("hex");
-}
-function jsonBytes(obj) {
-  return new TextEncoder().encode(JSON.stringify(obj));
-}
-
-function version(id, projectId, filename, size, deps = []) {
-  const content = new Uint8Array(size).map((_, i) => (i * 3 + id.length) & 0xff);
-  return {
-    content,
-    json: {
-      id,
-      project_id: projectId,
-      name: filename,
-      version_number: id,
-      version_type: "release",
-      game_versions: ["1.20.1"],
-      loaders: ["fabric"],
-      dependencies: deps,
-      files: [
-        {
-          url: `https://cdn.modrinth.com/data/${projectId}/${filename}`,
-          filename,
-          primary: true,
-          size,
-          hashes: { sha1: sha1(content) },
-        },
-      ],
-    },
-  };
-}
+const API_KEY = "0123456789abcdef0123456789abcdef";
 
 function mcMock() {
-  return new HostMock()
+  const m = new HostMock()
     .addServer(5, { gameId: "minecraft", dsId: 2, dir: "servers/mc" })
     .addGame("minecraft", "Minecraft")
     .addNode(2, "/srv");
+  m.secrets.set("api_key", API_KEY);
+  return m;
 }
 
-// Root mod requires a library mod (declared by version id on the dependency edge).
-const root = version("ROOTV", "R00TPROJ", "root-1.0.jar", 1024, [
-  { project_id: "LIBPROJ0", version_id: "LIBV", dependency_type: "required" },
-]);
-const lib = version("LIBV", "LIBPROJ0", "lib-2.0.jar", 512, []);
+// Root mod requires a library mod (relationType 3) and optionally bundles
+// another (relationType 2, which must NOT be auto-installed).
+const root = fileFixture({
+  id: 4001,
+  modId: 4002,
+  filename: "root-1.0.jar",
+  size: 1024,
+  gameVersions: ["1.20.1", "Fabric"],
+  deps: [
+    [4004, 3], // library: required
+    [4006, 2], // bundled: optional
+  ],
+  downloadUrl: "https://edge.forgecdn.net/files/root-1.0.jar",
+});
+const lib = fileFixture({
+  id: 4003,
+  modId: 4004,
+  filename: "lib-2.0.jar",
+  size: 512,
+  gameVersions: ["1.20.1", "Fabric"],
+  downloadUrl: "https://edge.forgecdn.net/files/lib-2.0.jar",
+});
+const rootRecord = modFixture({ id: 4002, name: "Root Mod", slug: "root", latestFiles: [root.json] });
+const libRecord = modFixture({ id: 4004, name: "Library Mod", slug: "lib", latestFiles: [lib.json] });
 
 function router() {
   return (req) => {
     const url = req.url.split("?")[0];
-    if (url === `${BASE}/version/ROOTV`) return { statusCode: 200, body: jsonBytes(root.json) };
-    if (url === `${BASE}/version/LIBV`) return { statusCode: 200, body: jsonBytes(lib.json) };
-    if (url === `${BASE}/projects`)
-      return {
-        statusCode: 200,
-        body: jsonBytes([
-          { id: "R00TPROJ", slug: "root", title: "Root Mod", icon_url: "", project_type: "mod" },
-          { id: "LIBPROJ0", slug: "lib", title: "Library Mod", icon_url: "", project_type: "mod" },
-        ]),
-      };
-    if (url === root.json.files[0].url) return { statusCode: 200, body: root.content };
-    if (url === lib.json.files[0].url) return { statusCode: 200, body: lib.content };
+    if (url === `${CF_BASE}/mods/4002/files/4001`) return { statusCode: 200, body: jsonBytes({ data: root.json }) };
+    if (url === `${CF_BASE}/mods/4002`) return { statusCode: 200, body: jsonBytes({ data: rootRecord }) };
+    if (url.endsWith("/mods/4004/files")) return { statusCode: 200, body: jsonBytes(filesFixture([lib.json])) };
+    if (url === `${CF_BASE}/mods/4004`) return { statusCode: 200, body: jsonBytes({ data: libRecord }) };
+    if (url === root.json.downloadUrl) return { statusCode: 200, body: root.content };
+    if (url === lib.json.downloadUrl) return { statusCode: 200, body: lib.content };
     return { statusCode: 404, body: jsonBytes({ error: "nf" }) };
   };
 }
@@ -83,12 +65,14 @@ describe("dependency resolution", () => {
       method: "POST",
       path: "/servers/5/mods/preview-install",
       pathParams: { id: "5" },
-      body: { loader: "fabric", game_version: "1.20.1", project_id: "R00TPROJ", version_id: "ROOTV" },
+      body: { loader: "fabric", game_version: "1.20.1", project_id: "4002", version_id: "4001" },
     });
     expect(res.status).toBe(200);
-    expect(res.json.root.project_id).toBe("R00TPROJ");
+    expect(res.json.root.project_id).toBe("4002");
+    expect(res.json.root.name).toBe("Root Mod");
     expect(res.json.dependencies).toHaveLength(1);
-    expect(res.json.dependencies[0].project_id).toBe("LIBPROJ0");
+    expect(res.json.dependencies[0].project_id).toBe("4004");
+    expect(res.json.dependencies[0].version_id).toBe("4003");
     expect(res.json.dependencies[0].name).toBe("Library Mod");
     expect(res.json.total_download_size).toBe(1024 + 512);
     expect(res.json.root.already_installed).toBe(false);
@@ -102,10 +86,10 @@ describe("dependency resolution", () => {
       body: {
         loader: "fabric",
         game_version: "1.20.1",
-        project_id: "R00TPROJ",
-        version_id: "ROOTV",
+        project_id: "4002",
+        version_id: "4001",
         install_dependencies: true,
-        dependency_version_ids: ["LIBV"],
+        dependency_version_ids: ["4003"],
       },
     });
     expect(res.status).toBe(201);
@@ -119,8 +103,28 @@ describe("dependency resolution", () => {
 
     const kv = JSON.parse(new TextDecoder().decode(mock.storage.get("server:5:installed")));
     expect(kv).toHaveLength(2);
-    const libEntry = kv.find((m) => m.project_id === "LIBPROJ0");
+    const libEntry = kv.find((m) => m.project_id === "4004");
     expect(libEntry.installed_as_dependency).toBe(true);
-    expect(libEntry.dependency_of).toContain("R00TPROJ");
+    expect(libEntry.dependency_of).toContain("4002");
+  });
+
+  it("installs nothing extra when the preview was stale (ids do not match)", async () => {
+    // A stale preview names a file the server-side resolution never produces:
+    // the install must fall back to the full resolved chain, not error out.
+    const res = p.http({
+      method: "POST",
+      path: "/servers/5/mods/install",
+      pathParams: { id: "5" },
+      body: {
+        loader: "fabric",
+        game_version: "1.20.1",
+        project_id: "4002",
+        version_id: "4001",
+        install_dependencies: true,
+        dependency_version_ids: ["999999"],
+      },
+    });
+    expect(res.status).toBe(201);
+    expect(res.json.installed).toHaveLength(2);
   });
 });

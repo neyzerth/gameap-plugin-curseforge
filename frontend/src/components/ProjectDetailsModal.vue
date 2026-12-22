@@ -17,8 +17,8 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <h2 class="text-xl font-bold text-stone-800 dark:text-stone-100">{{ displayName }}</h2>
                         <a
-                            v-if="modrinthUrl"
-                            :href="modrinthUrl"
+                            v-if="websiteUrl || modrinthUrl"
+                            :href="websiteUrl || modrinthUrl"
                             target="_blank"
                             rel="noopener"
                             class="text-blue-500 hover:text-blue-600"
@@ -102,8 +102,8 @@
                 </div>
 
                 <a
-                    v-if="modrinthUrl"
-                    :href="modrinthUrl"
+                    v-if="websiteUrl || modrinthUrl"
+                    :href="websiteUrl || modrinthUrl"
                     target="_blank"
                     rel="noopener"
                     class="flex flex-col items-center text-center px-4 hover:text-blue-500 transition-colors"
@@ -214,6 +214,8 @@ const modrinthUrl = computed(() => {
     }
     return `https://modrinth.com/${type}/${slug}`;
 });
+
+const websiteUrl = computed(() => project.value?.website_url || "");
 
 const iconSrc = computed(() => iconProxyUrl(props.pluginId, props.serverId, project.value?.icon_url || props.iconUrl));
 

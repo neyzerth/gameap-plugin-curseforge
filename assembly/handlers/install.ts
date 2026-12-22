@@ -1,8 +1,12 @@
-// POST /servers/{id}/mods/install — install a mod, optionally with its required
-// dependencies. Dependencies are installed deepest-first, the root last. Each
-// successful upload is recorded in KV immediately so a failure never leaves an
-// unrecorded file. A mid-chain dependency failure stops the chain and reports what
-// was installed.
+// POST /servers/{id}/mods/install — install a mod, optionally with its
+// required dependencies. Dependencies are installed deepest-first, the root
+// last. Each successful upload is recorded in KV immediately so a failure
+// never leaves an unrecorded file. A mid-chain dependency failure stops the
+// chain and reports what was installed.
+//
+// The client's previewed dependency file ids are honoured when present
+// (dependency_version_ids, as file ids here); otherwise the chain is
+// resolved server-side, exactly like preview.
 
 import { HTTPRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPRequest";
 import { HTTPResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPResponse";
@@ -11,10 +15,10 @@ import { ServerCtx } from "./ctx";
 import { pathParam, parseBodyObj } from "../http/request";
 import { ApiError, errorResponse, jsonResponse } from "../http/response";
 import { JsonWriter } from "../json/writer";
-import { parseModRequest, ModRequest } from "./common";
-import { resolveTargetVersion, fetchOneVersion, validateCompat } from "./resolve";
-import { ModrinthVersion } from "../modrinth/types";
-import { LoaderSpec } from "../modrinth/loaders";
+import { parseModRequest, ModRequest, resolveTargetFile, resolveDownloadUrl } from "./resolve";
+import { CfFile, CfMod } from "../curseforge/types";
+import { CfLoaderSpec } from "../curseforge/loaders";
+import { getMod } from "../curseforge/client";
 import { InstalledMod, loadInstalled, addOrReplace, findByProject } from "../store/installed_repo";
 import { resolveRequired, ResolvedDep } from "../core/deps";
 import { downloadVerified, MAX_FILE_SIZE } from "../core/download";
@@ -46,26 +50,25 @@ class Skipped {
   }
 }
 
-function itemFromVersion(v: ModrinthVersion, asDependency: bool, requiredBy: string): InstallItem | null {
-  const file = v.pickPrimaryFile();
-  if (file === null || file.url.length == 0) {
-    return null;
-  }
+function itemFromFile(f: CfFile, url: string, mod: CfMod | null, asDependency: bool, requiredBy: string): InstallItem {
   const it = new InstallItem();
-  it.projectId = v.projectId;
-  it.versionId = v.id;
-  it.versionNumber = v.versionNumber;
-  it.name = v.name;
-  it.url = file.url;
-  it.filename = file.filename;
-  it.size = file.size;
-  it.sha1 = file.sha1;
+  it.projectId = f.modId;
+  it.versionId = f.id;
+  it.versionNumber = f.displayName;
+  it.name = mod !== null && mod.name.length != 0 ? mod.name : f.displayName;
+  it.url = url;
+  it.filename = f.fileName;
+  it.size = f.fileLength;
+  it.sha1 = f.sha1();
   it.asDependency = asDependency;
   it.requiredBy = requiredBy;
   return it;
 }
 
-function itemFromDep(dep: ResolvedDep, rootProjectId: string): InstallItem {
+function itemFromDep(dep: ResolvedDep, rootProjectId: string): InstallItem | null {
+  if (dep.url.length == 0) {
+    return null;
+  }
   const it = new InstallItem();
   it.projectId = dep.projectId;
   it.versionId = dep.versionId;
@@ -80,12 +83,13 @@ function itemFromDep(dep: ResolvedDep, rootProjectId: string): InstallItem {
   return it;
 }
 
-// Install one item: validate name/size, ensure folder, guard collisions, download,
-// verify, upload, then record in KV. Returns null on success or an ApiError.
-function installItem(ctx: ServerCtx, spec: LoaderSpec, gameVersion: string, item: InstallItem, installed: InstalledMod[], added: InstalledMod[], force: bool, budget: Budget): ApiError | null {
+// Install one item: validate name/size, ensure folder, guard collisions,
+// download, verify, upload, then record in KV. Returns null on success or an
+// ApiError.
+function installItem(ctx: ServerCtx, spec: CfLoaderSpec, gameVersion: string, item: InstallItem, installed: InstalledMod[], added: InstalledMod[], force: bool, budget: Budget): ApiError | null {
   const filename = sanitizeFileName(item.filename);
   if (filename.length == 0) {
-    return new ApiError(422, "UNSUPPORTED_FILE_TYPE", "mod file is not a valid .jar");
+    return new ApiError(422, "UNSUPPORTED_FILE_TYPE", "mod file is not a valid file for this game");
   }
   if (item.size > MAX_FILE_SIZE) {
     return new ApiError(413, "MOD_TOO_LARGE", "file exceeds the 64 MB limit");
@@ -118,7 +122,7 @@ function installItem(ctx: ServerCtx, spec: LoaderSpec, gameVersion: string, item
 
   const entry = new InstalledMod();
   entry.projectId = item.projectId;
-  entry.projectType = spec.projectType;
+  entry.projectType = spec.classId == 5 ? "plugin" : "mod";
   entry.name = item.name;
   entry.versionId = item.versionId;
   entry.versionNumber = item.versionNumber;
@@ -147,10 +151,6 @@ function installItem(ctx: ServerCtx, spec: LoaderSpec, gameVersion: string, item
   }
   added.push(entry);
   return null;
-}
-
-function readBool(body: JVal, key: string): bool {
-  return body.getBool(key, false);
 }
 
 function readVersionIds(body: JVal): string[] {
@@ -201,6 +201,12 @@ function entryJson(w: JsonWriter, m: InstalledMod): void {
   w.endObj();
 }
 
+// The root mod record (display name, distribution switch, website) — cached,
+// one GET. Null when CurseForge cannot provide it.
+function rootModRecord(modId: string): CfMod | null {
+  return getMod(modId);
+}
+
 export function handleInstall(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   const budget = new Budget();
   const ctx = ServerCtx.resolve(pathParam(params, "id"), true);
@@ -211,62 +217,84 @@ export function handleInstall(req: HTTPRequest, params: Map<string, string>): HT
   if (body === null) {
     return null;
   }
-  const mr = parseModRequest(body);
+  const mr: ModRequest | null = parseModRequest(ctx.game, body);
   if (mr === null) {
     return null;
   }
-  const force = readBool(body, "force");
-  const withDeps = readBool(body, "install_dependencies");
+  const force = body.getBool("force", false);
+  const withDeps = body.getBool("install_dependencies", false);
 
-  const version = resolveTargetVersion(mr.projectId, mr.versionId, mr.spec, mr.gameVersion);
-  if (version === null) {
+  const file = resolveTargetFile(mr.projectId, mr.versionId, mr.spec, mr.gameVersion);
+  if (file === null) {
     return null;
   }
 
   const installed = loadInstalled(ctx.serverId);
-  const existingIdx = findByProject(installed, version.projectId);
+  const existingIdx = findByProject(installed, file.modId);
   if (existingIdx >= 0) {
-    const status = installed[existingIdx].versionId == version.id ? "already installed" : "installed at a different version; use update";
+    const status = installed[existingIdx].versionId == file.id ? "already installed" : "installed at a different version; use update";
     return errorResponse(new ApiError(409, "ALREADY_INSTALLED", status));
   }
 
-  const rootItem = itemFromVersion(version, false, "");
-  if (rootItem === null) {
-    return errorResponse(new ApiError(422, "UNSUPPORTED_FILE_TYPE", "version has no downloadable file"));
+  const mod = rootModRecord(file.modId);
+  const allowDistribution = mod === null ? true : mod.allowModDistribution;
+  const websiteUrl = mod === null ? "" : mod.websiteUrl;
+  const url = resolveDownloadUrl(file.modId, file, allowDistribution, websiteUrl);
+  if (url.length == 0) {
+    return null; // ErrBox carries DISTRIBUTION_FORBIDDEN / upstream detail
   }
+  const rootItem = itemFromFile(file, url, mod, false, "");
 
   const depItems = new Array<InstallItem>();
   const skipped = new Array<Skipped>();
   if (withDeps) {
     const clientIds = readVersionIds(body);
-    if (clientIds.length > 0) {
-      for (let i = 0; i < clientIds.length; i++) {
-        const dv = fetchOneVersion(clientIds[i]);
-        if (dv === null) {
-          return null;
-        }
-        if (!validateCompat(dv, "", mr.spec, mr.gameVersion)) {
-          return null;
-        }
-        if (findByProject(installed, dv.projectId) >= 0) {
-          skipped.push(new Skipped(dv.projectId, "already installed"));
-          continue;
-        }
-        const it = itemFromVersion(dv, true, version.projectId);
-        if (it !== null) {
-          depItems.push(it);
-        }
+    // The client sends bare file ids (what preview resolved). CurseForge
+    // files are addressed by (modId, fileId), and only the server knows the
+    // resolved graph, so always re-resolve here: preview already warmed the
+    // caches, the resolution is identical, and the client's ids only narrow
+    // the set when they match it exactly. A stale preview falls back to the
+    // full resolved set rather than installing a partial chain.
+    const resolved = resolveRequired(file, mr.spec, mr.gameVersion, installed, budget);
+    const wanted = new Set<string>();
+    for (let i = 0; i < clientIds.length; i++) {
+      wanted.add(clientIds[i]);
+    }
+    let matchedAll = clientIds.length > 0;
+    for (let i = 0; i < resolved.deps.length; i++) {
+      const d = resolved.deps[i];
+      if (d.alreadyInstalled) {
+        skipped.push(new Skipped(d.projectId, "already installed"));
+        continue;
       }
-    } else {
-      const resolved = resolveRequired(version, mr.spec, mr.gameVersion, installed, budget);
+      if (clientIds.length > 0 && !wanted.has(d.versionId)) {
+        continue;
+      }
+      if (clientIds.length > 0) {
+        wanted.delete(d.versionId);
+      }
+      const it = itemFromDep(d, file.modId);
+      if (it !== null) {
+        depItems.push(it);
+      }
+    }
+    if (clientIds.length > 0 && wanted.size > 0) {
+      matchedAll = false;
+    }
+    if (!matchedAll) {
+      // Client asked for files this resolution did not produce (stale
+      // preview): discard the narrowed set and install the full chain.
+      depItems.length = 0;
+      skipped.length = 0;
       for (let i = 0; i < resolved.deps.length; i++) {
         const d = resolved.deps[i];
         if (d.alreadyInstalled) {
           skipped.push(new Skipped(d.projectId, "already installed"));
           continue;
         }
-        if (d.url.length != 0) {
-          depItems.push(itemFromDep(d, version.projectId));
+        const it = itemFromDep(d, file.modId);
+        if (it !== null) {
+          depItems.push(it);
         }
       }
     }

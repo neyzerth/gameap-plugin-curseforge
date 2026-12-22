@@ -7,8 +7,8 @@ import { ServerCtx } from "./ctx";
 import { pathParam, queryFirst } from "../http/request";
 import { jsonResponse } from "../http/response";
 import { JsonWriter } from "../json/writer";
-import { resolveGame, VersionMode } from "../catalog/games";
-import { resolveLoader, LoaderSpec } from "../modrinth/loaders";
+import { VersionMode } from "../catalog/games";
+import { CfLoaderSpec, resolveCfLoaderForGame } from "../curseforge/loaders";
 import { loadInstalled } from "../store/installed_repo";
 import { getFileInfo, download } from "../host/nodefs";
 import { joinPath } from "../core/paths";
@@ -45,6 +45,36 @@ function readServerText(nodeId: u64, path: string): string {
   return s;
 }
 
+function writeLoader(w: JsonWriter, spec: CfLoaderSpec, gameId: i32): void {
+  w.beginObj();
+  w.key("value");
+  w.str(spec.loader);
+  w.key("supported");
+  w.bool(spec.supported);
+  w.key("project_type");
+  w.str(spec.classId == 5 ? "plugin" : "mod");
+  w.key("folder");
+  w.str(spec.folder);
+  w.key("modrinth_loaders");
+  w.beginArr();
+  for (let i = 0; i < spec.loaderNames.length; i++) {
+    w.str(spec.loaderNames[i]);
+  }
+  w.endArr();
+  w.key("cf_game_id");
+  w.int(gameId);
+  w.key("cf_class_id");
+  w.int(spec.classId);
+  w.key("mod_loader_type");
+  w.int(spec.modLoaderType);
+  w.key("game_versions");
+  w.beginArr();
+  for (let i = 0; i < spec.loaderNames.length; i++) {
+    w.str(spec.loaderNames[i]);
+  }
+  w.endArr();
+  w.endObj();
+}
 
 export function handleState(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   const ctx = ServerCtx.resolve(pathParam(params, "id"), true);
@@ -53,10 +83,9 @@ export function handleState(req: HTTPRequest, params: Map<string, string>): HTTP
   }
 
   const installed = loadInstalled(ctx.serverId);
-  const gameSpec = resolveGame(ctx.gameCode);
-  let spec: LoaderSpec | null = null;
-  if (gameSpec === null || gameSpec.code != "hytale") {
-    spec = resolveLoader(queryFirst(req, "loader"));
+  const gameSpec = ctx.game;
+  if (gameSpec === null) {
+    return null;
   }
 
   const w = new JsonWriter();
@@ -79,25 +108,21 @@ export function handleState(req: HTTPRequest, params: Map<string, string>): HTTP
   w.key("api_key_configured");
   w.bool(hasApiKey());
 
-  if (gameSpec !== null && gameSpec.code == "hytale") {
+  if (!gameSpec.loaderAware) {
     // Hytale: loader is implicit — there is no `mod` server var to resolve.
     // Version comes from version.txt in the server dir (may be empty).
-    const version = readServerText(ctx.nodeId, joinPath(ctx.rootAbs, gameSpec.versionFile));
+    const version = gameSpec.versionMode == VersionMode.VersionFile
+      ? readServerText(ctx.nodeId, joinPath(ctx.rootAbs, gameSpec.versionFile))
+      : "";
     const info = getFileInfo(ctx.nodeId, joinPath(ctx.rootAbs, gameSpec.folder));
-    w.key("loader");
-    w.beginObj();
-    w.key("value");
-    w.str("hytale");
-    w.key("supported");
-    w.bool(true);
-    w.key("project_type");
-    w.str("mod");
-    w.key("folder");
-    w.str(gameSpec.folder);
-    w.key("modrinth_loaders");
-    w.beginArr();
-    w.endArr();
-    w.endObj();
+    const spec = resolveCfLoaderForGame(gameSpec.code, "");
+    if (spec !== null) {
+      w.key("loader");
+      writeLoader(w, spec, gameSpec.cfGameId);
+    } else {
+      w.key("loader");
+      w.nul();
+    }
     w.key("game_version");
     w.str(version);
     w.key("folder_exists");
@@ -106,24 +131,10 @@ export function handleState(req: HTTPRequest, params: Map<string, string>): HTTP
     return jsonResponse(200, w.toBytes());
   }
 
+  const spec = resolveCfLoaderForGame(gameSpec.code, queryFirst(req, "loader"));
   if (spec !== null) {
     w.key("loader");
-    w.beginObj();
-    w.key("value");
-    w.str(spec.loader);
-    w.key("supported");
-    w.bool(spec.supported);
-    w.key("project_type");
-    w.str(spec.projectType);
-    w.key("folder");
-    w.str(spec.folder);
-    w.key("modrinth_loaders");
-    w.beginArr();
-    for (let i = 0; i < spec.facetLoaders.length; i++) {
-      w.str(spec.facetLoaders[i]);
-    }
-    w.endArr();
-    w.endObj();
+    writeLoader(w, spec, gameSpec.cfGameId);
 
     if (spec.supported) {
       const info = getFileInfo(ctx.nodeId, joinPath(ctx.rootAbs, spec.folder));

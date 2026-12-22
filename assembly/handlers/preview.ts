@@ -1,33 +1,21 @@
-// POST /servers/{id}/mods/preview-install — resolve a mod's required dependencies
-// without installing anything, so the frontend can confirm the full set and total
-// download size. Every version fetched here is cached, warming the follow-up install.
+// POST /servers/{id}/mods/preview-install — resolve a mod's required
+// dependencies without installing anything, so the frontend can confirm the
+// full set and total download size. Every file fetched here is cached,
+// warming the follow-up install.
 
 import { HTTPRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPRequest";
 import { HTTPResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPResponse";
 import { ServerCtx } from "./ctx";
+import { parseModRequest, resolveTargetFile } from "./resolve";
 import { pathParam, parseBodyObj } from "../http/request";
 import { ApiError, errorResponse, jsonResponse } from "../http/response";
 import { JsonWriter } from "../json/writer";
-import { parseModRequest } from "./common";
-import { resolveTargetVersion } from "./resolve";
 import { loadInstalled, findByProject } from "../store/installed_repo";
-import { resolveRequired, ResolvedDep } from "../core/deps";
-import { getProjectSummaries } from "../modrinth/client";
-import { ProjectSummary } from "../modrinth/types";
+import { resolveRequired } from "../core/deps";
+import { CfMod } from "../curseforge/types";
+import { getMod } from "../curseforge/client";
 import { sanitizeFileName } from "../core/paths";
 import { Budget } from "../core/budget";
-
-function findSummary(summaries: ProjectSummary[] | null, projectId: string): ProjectSummary | null {
-  if (summaries === null) {
-    return null;
-  }
-  for (let i = 0; i < summaries.length; i++) {
-    if (summaries[i].id == projectId) {
-      return summaries[i];
-    }
-  }
-  return null;
-}
 
 export function handlePreviewInstall(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   const budget = new Budget();
@@ -39,36 +27,32 @@ export function handlePreviewInstall(req: HTTPRequest, params: Map<string, strin
   if (body === null) {
     return null;
   }
-  const mr = parseModRequest(body);
+  const mr = parseModRequest(ctx.game, body);
   if (mr === null) {
     return null;
   }
 
-  const version = resolveTargetVersion(mr.projectId, mr.versionId, mr.spec, mr.gameVersion);
-  if (version === null) {
+  const file = resolveTargetFile(mr.projectId, mr.versionId, mr.spec, mr.gameVersion);
+  if (file === null) {
     return null;
   }
-  const rootFile = version.pickPrimaryFile();
-  if (rootFile === null || rootFile.url.length == 0) {
-    return errorResponse(new ApiError(422, "UNSUPPORTED_FILE_TYPE", "version has no downloadable file"));
-  }
-  if (sanitizeFileName(rootFile.filename).length == 0) {
-    return errorResponse(new ApiError(422, "UNSUPPORTED_FILE_TYPE", "mod file is not a valid .jar"));
+  if (sanitizeFileName(file.fileName).length == 0) {
+    return errorResponse(new ApiError(422, "UNSUPPORTED_FILE_TYPE", "mod file is not a valid file for this game"));
   }
 
   const installed = loadInstalled(ctx.serverId);
-  const alreadyInstalled = findByProject(installed, version.projectId) >= 0;
-  const resolved = resolveRequired(version, mr.spec, mr.gameVersion, installed, budget);
+  const alreadyInstalled = findByProject(installed, file.modId) >= 0;
+  const resolved = resolveRequired(file, mr.spec, mr.gameVersion, installed, budget);
 
-  // One bulk lookup for display names/icons of the root and every dependency.
-  const ids = new Array<string>();
-  ids.push(version.projectId);
+  // Display names/icons for the root and every dependency, one lookup each
+  // (CurseForge has no bulk endpoint; getMod is cached).
+  const rootMod: CfMod | null = getMod(file.modId);
+  const depMods = new Array<CfMod | null>();
   for (let i = 0; i < resolved.deps.length; i++) {
-    ids.push(resolved.deps[i].projectId);
+    depMods.push(getMod(resolved.deps[i].projectId));
   }
-  const summaries = getProjectSummaries(ids);
 
-  let totalSize: u64 = rootFile.size;
+  let totalSize: u64 = file.fileLength;
   for (let i = 0; i < resolved.deps.length; i++) {
     if (!resolved.deps[i].alreadyInstalled) {
       totalSize += resolved.deps[i].size;
@@ -81,20 +65,19 @@ export function handlePreviewInstall(req: HTTPRequest, params: Map<string, strin
   w.key("root");
   w.beginObj();
   w.key("project_id");
-  w.str(version.projectId);
+  w.str(file.modId);
   w.key("version_id");
-  w.str(version.id);
+  w.str(file.id);
   w.key("version_number");
-  w.str(version.versionNumber);
+  w.str(file.displayName);
   w.key("name");
-  const rootSummary = findSummary(summaries, version.projectId);
-  w.str(rootSummary !== null && rootSummary.title.length != 0 ? rootSummary.title : version.name);
+  w.str(rootMod !== null && rootMod.name.length != 0 ? rootMod.name : file.displayName);
   w.key("filename");
-  w.str(rootFile.filename);
+  w.str(file.fileName);
   w.key("size");
-  w.uint(rootFile.size);
+  w.uint(file.fileLength);
   w.key("sha1");
-  w.str(rootFile.sha1);
+  w.str(file.sha1());
   w.key("already_installed");
   w.bool(alreadyInstalled);
   w.endObj();
@@ -103,7 +86,7 @@ export function handlePreviewInstall(req: HTTPRequest, params: Map<string, strin
   w.beginArr();
   for (let i = 0; i < resolved.deps.length; i++) {
     const d = resolved.deps[i];
-    const s = findSummary(summaries, d.projectId);
+    const s = depMods[i];
     w.beginObj();
     w.key("project_id");
     w.str(d.projectId);
@@ -112,9 +95,9 @@ export function handlePreviewInstall(req: HTTPRequest, params: Map<string, strin
     w.key("version_number");
     w.str(d.versionNumber);
     w.key("name");
-    w.str(s !== null ? s.title : d.projectId);
+    w.str(s !== null ? s.name : d.projectId);
     w.key("icon_url");
-    w.str(s !== null ? s.iconUrl : "");
+    w.str(s !== null ? s.logoThumbnailUrl : "");
     w.key("filename");
     w.str(d.filename);
     w.key("size");

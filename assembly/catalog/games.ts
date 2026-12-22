@@ -3,9 +3,9 @@
 // how its version is read — so adding a game is one row plus fixtures/tests,
 // never an `if (engine == "minecraft")` scattered through the handlers.
 //
-// The CurseForge client itself lands in Fase 2; this table is already the
-// source of truth for game resolution (ctx.ts gates on it) and for the
-// `game_version` field in /state.
+// The two games differ in one more axis: Minecraft has a mod loader (the
+// server's `mod` variable selects one), Hytale has none — its class carries
+// no loader filter and the loader in the API contract is implicit ("hytale").
 
 export const enum VersionMode {
   ServerVar = 0, // version comes from the server's `version` var (Minecraft)
@@ -19,20 +19,22 @@ export class GameSpec {
   folder: string; // install folder relative to the server dir ("mods")
   versionMode: i32; // VersionMode
   versionFile: string; // e.g. "version.txt"; only for VersionMode.VersionFile
+  loaderAware: bool; // true only for Minecraft (server `mod` var picks the loader)
 
-  constructor(code: string, cfGameId: i32, modsClassId: i32, folder: string, versionMode: i32, versionFile: string) {
+  constructor(code: string, cfGameId: i32, modsClassId: i32, folder: string, versionMode: i32, versionFile: string, loaderAware: bool) {
     this.code = code;
     this.cfGameId = cfGameId;
     this.modsClassId = modsClassId;
     this.folder = folder;
     this.versionMode = versionMode;
     this.versionFile = versionFile;
+    this.loaderAware = loaderAware;
   }
 }
 
 const GAMES: GameSpec[] = [
-  new GameSpec("minecraft", 432, 6, "mods", VersionMode.ServerVar, ""),
-  new GameSpec("hytale", 70216, 9137, "mods", VersionMode.VersionFile, "version.txt"),
+  new GameSpec("minecraft", 432, 6, "mods", VersionMode.ServerVar, "", true),
+  new GameSpec("hytale", 70216, 9137, "mods", VersionMode.VersionFile, "version.txt", false),
 ];
 
 // Resolve a panel game code (case-insensitive) to its spec, or null when the

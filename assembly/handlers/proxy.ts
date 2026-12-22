@@ -1,85 +1,42 @@
-// Modrinth catalogue proxy: search, bulk projects, project versions and tags.
-// Responses are passed through as raw Modrinth JSON bytes with an X-Cache marker;
-// the backend only adds host-side caching and loader/argument validation.
+// CurseForge catalogue proxy: search, project details, versions, tags and
+// the icon image proxy. Responses keep the JSON contract the frontend was
+// built against (hits/total_hits, project objects, version objects), so the
+// Vue side does not change; only the upstream source does.
 
 import { HTTPRequest } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPRequest";
 import { HTTPResponse } from "@gameap/proto-as/assembly/proto/gameap/plugin/HTTPResponse";
 import { ServerCtx } from "./ctx";
+import { resolveSpec } from "./resolve";
 import { queryFirst, queryAll, pathParam } from "../http/request";
-import { ErrBox } from "../http/response";
-import { resolveLoader, LoaderSpec } from "../modrinth/loaders";
-import { hasApiKey } from "../settings";
+import { ErrBox, jsonResponse } from "../http/response";
+import { JsonWriter } from "../json/writer";
+import { CfLoaderSpec, fileLoaderNames, relationTypeName } from "../curseforge/loaders";
+import { CfFile, CfMod, CfCategory, CfSearchResult } from "../curseforge/types";
 import {
-  cachedGet,
+  cfGet,
+  getSearch,
+  getMod,
+  listFiles,
   mapUpstream,
-  searchUrl,
-  projectsUrl,
-  projectVersionsUrl,
-  tagUrl,
-  RawResult,
-} from "../modrinth/client";
+  categoriesUrl,
+  TTL_CATEGORIES,
+} from "../curseforge/client";
+import { fetch } from "../host/http";
+import { cacheGet, cacheSet } from "../host/cache";
+import { sha1Hex } from "../core/sha1";
+import { parseCategoriesBytes } from "../curseforge/parse";
+import { hasApiKey } from "../settings";
 import { isValidProjectRef } from "../core/paths";
 
-const TAG_TTL: i64 = 3600;
 const CATALOGUE_TTL: i64 = 1800;
 const ICON_TTL: i64 = 86400;
 
-// Only Modrinth's CDN may be proxied, so the icon route can't be turned into an
-// open proxy to arbitrary hosts.
-const ICON_PREFIX: string = "https://cdn.modrinth.com/";
-
-function contentTypeForUrl(url: string): string {
-  let path = url;
-  const q = path.indexOf("?");
-  if (q >= 0) {
-    path = path.substr(0, q);
-  }
-  const lower = path.toLowerCase();
-  if (lower.endsWith(".webp")) {
-    return "image/webp";
-  }
-  if (lower.endsWith(".png")) {
-    return "image/png";
-  }
-  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
-    return "image/jpeg";
-  }
-  if (lower.endsWith(".gif")) {
-    return "image/gif";
-  }
-  if (lower.endsWith(".svg")) {
-    return "image/svg+xml";
-  }
-  return "image/png";
-}
-
-function passthrough(r: RawResult): HTTPResponse {
-  const headers = new Map<string, string>();
-  headers.set("Content-Type", "application/json");
-  headers.set("X-Cache", r.fromCache ? "HIT" : "MISS");
-  return new HTTPResponse(200, headers, r.body);
-}
-
-// Resolve a required, supported loader from the query string. Sets ErrBox on failure.
-function requireLoader(req: HTTPRequest): LoaderSpec | null {
-  // Phase 1: until the CurseForge client lands (Fase 2), every catalogue route
-  // answers 503 without an API key so the tab can show the setup notice instead
-  // of silently calling Modrinth.
+function requireApiKey(): bool {
   if (!hasApiKey()) {
     ErrBox.set(503, "SETUP_REQUIRED", "CurseForge API key is not configured");
-    return null;
+    return false;
   }
-  const raw = queryFirst(req, "loader");
-  const spec = resolveLoader(raw);
-  if (spec === null) {
-    ErrBox.set(400, "INVALID_INPUT", "unknown loader");
-    return null;
-  }
-  if (!spec.supported) {
-    ErrBox.set(422, "LOADER_UNSUPPORTED", "vanilla servers have no mod loader");
-    return null;
-  }
-  return spec;
+  return true;
 }
 
 function clampInt(raw: string, def: i32, min: i32, max: i32): i32 {
@@ -107,11 +64,227 @@ function clampInt(raw: string, def: i32, min: i32, max: i32): i32 {
   return v;
 }
 
-function normalizeIndex(raw: string): string {
-  if (raw == "downloads" || raw == "follows" || raw == "newest" || raw == "updated") {
-    return raw;
+// Frontend sort values -> CurseForge sortField (docs/CF-API-NOTAS.md:
+// 1 Featured, 2 Popularity, 3 LastUpdated, 6 TotalDownloads).
+function normalizeSort(raw: string): i32 {
+  if (raw == "downloads") {
+    return 6;
   }
-  return "relevance";
+  if (raw == "updated" || raw == "newest") {
+    return 3;
+  }
+  // "follows" has no CurseForge equivalent; fall back to popularity.
+  return 2;
+}
+
+function sortDesc(raw: string): bool {
+  return raw != "name";
+}
+
+function projectTypeOf(classId: i32): string {
+  // The frontend only distinguishes mod vs plugin for the details modal.
+  return classId == 5 ? "plugin" : "mod";
+}
+
+// One search hit, in the shape CatalogList.vue renders.
+function writeHit(w: JsonWriter, m: CfMod): void {
+  w.beginObj();
+  w.key("project_id");
+  w.str(m.id);
+  w.key("slug");
+  w.str(m.slug);
+  w.key("title");
+  w.str(m.name);
+  w.key("description");
+  w.str(m.summary);
+  w.key("author");
+  w.str(m.authorName());
+  w.key("downloads");
+  w.uint(m.downloadCount);
+  w.key("follows");
+  w.uint(0);
+  w.key("icon_url");
+  w.str(m.logoThumbnailUrl);
+  w.key("date_modified");
+  w.str(m.dateModified);
+  w.key("project_type");
+  w.str(projectTypeOf(m.classId));
+  w.key("categories");
+  w.beginArr();
+  const names = m.categoryNames();
+  for (let i = 0; i < names.length; i++) {
+    w.str(names[i]);
+  }
+  w.endArr();
+  w.key("website_url");
+  w.str(m.websiteUrl);
+  w.endObj();
+}
+
+function writeSearch(w: JsonWriter, r: CfSearchResult, offset: i32, limit: i32): void {
+  w.beginObj();
+  w.key("hits");
+  w.beginArr();
+  for (let i = 0; i < r.data.length; i++) {
+    writeHit(w, r.data[i]);
+  }
+  w.endArr();
+  w.key("total_hits");
+  w.int(r.pagination.totalCount);
+  w.key("offset");
+  w.int(offset);
+  w.key("limit");
+  w.int(limit);
+  w.endObj();
+}
+
+// Full project object for the details modal. `followers`/`license` have no
+// CurseForge source: 0 / null, which the modal renders as hidden values.
+function writeProject(w: JsonWriter, m: CfMod): void {
+  w.beginObj();
+  w.key("id");
+  w.str(m.id);
+  w.key("slug");
+  w.str(m.slug);
+  w.key("title");
+  w.str(m.name);
+  w.key("description");
+  w.str(m.summary);
+  w.key("body");
+  w.str("");
+  w.key("icon_url");
+  w.str(m.logoThumbnailUrl);
+  w.key("project_type");
+  w.str(projectTypeOf(m.classId));
+  w.key("team");
+  w.str(m.authorName());
+  w.key("categories");
+  w.beginArr();
+  const names = m.categoryNames();
+  for (let i = 0; i < names.length; i++) {
+    w.str(names[i]);
+  }
+  w.endArr();
+  w.key("downloads");
+  w.uint(m.downloadCount);
+  w.key("followers");
+  w.uint(0);
+  w.key("license");
+  w.nul();
+  w.key("gallery");
+  w.beginArr();
+  for (let i = 0; i < m.screenshots.length; i++) {
+    const s = m.screenshots[i];
+    w.beginObj();
+    w.key("url");
+    w.str(s.url);
+    w.key("featured");
+    w.bool(false);
+    w.key("title");
+    w.str(s.title);
+    w.key("description");
+    w.str(s.description);
+    w.key("ordering");
+    w.int(i);
+    w.endObj();
+  }
+  w.endArr();
+  w.key("source_url");
+  w.str(m.sourceUrl);
+  w.key("issues_url");
+  w.str(m.issuesUrl);
+  w.key("wiki_url");
+  w.str(m.wikiUrl);
+  w.key("website_url");
+  w.str(m.websiteUrl);
+  w.key("published");
+  w.str(m.dateCreated);
+  w.key("updated");
+  w.str(m.dateModified);
+  w.endObj();
+}
+
+function releaseTypeName(t: i32): string {
+  if (t == 1) {
+    return "release";
+  }
+  if (t == 2) {
+    return "beta";
+  }
+  return "alpha";
+}
+
+// One file as a "version" object for VersionsModal.vue. `files[0].url` is
+// left empty: the signed URL is resolved at install time (it can be absent
+// on the file itself and is only minted by the /download-url endpoint).
+function writeVersion(w: JsonWriter, f: CfFile): void {
+  w.beginObj();
+  w.key("id");
+  w.str(f.id);
+  w.key("project_id");
+  w.str(f.modId);
+  w.key("name");
+  w.str(f.displayName);
+  w.key("version_number");
+  w.str(f.displayName);
+  w.key("version_type");
+  w.str(releaseTypeName(f.releaseType));
+  w.key("game_versions");
+  w.beginArr();
+  for (let i = 0; i < f.gameVersions.length; i++) {
+    w.str(f.gameVersions[i]);
+  }
+  w.endArr();
+  w.key("loaders");
+  w.beginArr();
+  const ln = fileLoaderNames(f);
+  for (let i = 0; i < ln.length; i++) {
+    w.str(ln[i]);
+  }
+  w.endArr();
+  w.key("featured");
+  w.bool(false);
+  w.key("downloads");
+  w.uint(f.downloadCount);
+  w.key("date_published");
+  w.str(f.fileDate);
+  w.key("changelog");
+  w.nul();
+  w.key("dependencies");
+  w.beginArr();
+  for (let i = 0; i < f.dependencies.length; i++) {
+    const d = f.dependencies[i];
+    w.beginObj();
+    w.key("project_id");
+    w.str(d.modId);
+    w.key("version_id");
+    w.nul();
+    w.key("file_name");
+    w.nul();
+    w.key("dependency_type");
+    w.str(relationTypeName(d.relationType));
+    w.endObj();
+  }
+  w.endArr();
+  w.key("files");
+  w.beginArr();
+  w.beginObj();
+  w.key("url");
+  w.str(f.downloadUrl);
+  w.key("filename");
+  w.str(f.fileName);
+  w.key("primary");
+  w.bool(true);
+  w.key("size");
+  w.uint(f.fileLength);
+  w.key("hashes");
+  w.beginObj();
+  w.key("sha1");
+  w.str(f.sha1());
+  w.endObj();
+  w.endObj();
+  w.endArr();
+  w.endObj();
 }
 
 export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
@@ -119,7 +292,14 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
   if (ctx === null) {
     return null;
   }
-  const spec = requireLoader(req);
+  if (!requireApiKey()) {
+    return null;
+  }
+  const game = ctx.game;
+  if (game === null) {
+    return null;
+  }
+  const spec = resolveSpec(game, queryFirst(req, "loader"));
   if (spec === null) {
     return null;
   }
@@ -127,8 +307,11 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
   const gameVersion = queryFirst(req, "game_version");
   const offset = clampInt(queryFirst(req, "offset"), 0, 0, 10000);
   const limit = clampInt(queryFirst(req, "limit"), 20, 1, 50);
-  const index = normalizeIndex(queryFirst(req, "index"));
+  const sort = queryFirst(req, "index");
 
+  // Category names ride along only to keep the request shape stable: the
+  // CurseForge search filters by numeric categoryId, which the frontend's
+  // slug names cannot supply. They are accepted and ignored for now.
   const rawCats = queryAll(req, "categories");
   const categories = new Array<string>();
   for (let i = 0; i < rawCats.length && categories.length < 25; i++) {
@@ -137,18 +320,32 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
     }
   }
 
-  const r = cachedGet(searchUrl(q, spec, gameVersion, offset, limit, index, categories), CATALOGUE_TTL);
-  const err = mapUpstream(r, "PROJECT_NOT_FOUND");
-  if (err !== null) {
-    ErrBox.set(err.status, err.code, err.message);
+  const result = getSearch(
+    game.cfGameId,
+    spec.classId,
+    gameVersion,
+    spec.modLoaderType,
+    q,
+    normalizeSort(sort),
+    sortDesc(sort),
+    offset,
+    limit
+  );
+  if (result === null) {
+    ErrBox.set(502, "UPSTREAM_ERROR", "CurseForge search failed");
     return null;
   }
-  return passthrough(r);
+  const w = new JsonWriter();
+  writeSearch(w, result, offset, limit);
+  return jsonResponse(200, w.toBytes());
 }
 
 export function handleProjects(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   const ctx = ServerCtx.resolve(pathParam(params, "id"), false);
   if (ctx === null) {
+    return null;
+  }
+  if (!requireApiKey()) {
     return null;
   }
   const raw = queryAll(req, "ids");
@@ -158,19 +355,16 @@ export function handleProjects(req: HTTPRequest, params: Map<string, string>): H
       ids.push(raw[i]);
     }
   }
-  if (ids.length == 0) {
-    const headers = new Map<string, string>();
-    headers.set("Content-Type", "application/json");
-    return new HTTPResponse(200, headers, Uint8Array.wrap(String.UTF8.encode("[]")));
+  const w = new JsonWriter();
+  w.beginArr();
+  for (let i = 0; i < ids.length; i++) {
+    const m = getMod(ids[i]);
+    if (m !== null) {
+      writeProject(w, m);
+    }
   }
-
-  const r = cachedGet(projectsUrl(ids), CATALOGUE_TTL);
-  const err = mapUpstream(r, "PROJECT_NOT_FOUND");
-  if (err !== null) {
-    ErrBox.set(err.status, err.code, err.message);
-    return null;
-  }
-  return passthrough(r);
+  w.endArr();
+  return jsonResponse(200, w.toBytes());
 }
 
 export function handleVersions(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
@@ -178,24 +372,36 @@ export function handleVersions(req: HTTPRequest, params: Map<string, string>): H
   if (ctx === null) {
     return null;
   }
+  if (!requireApiKey()) {
+    return null;
+  }
   const project = pathParam(params, "project");
   if (!isValidProjectRef(project)) {
     ErrBox.set(400, "INVALID_INPUT", "invalid project id");
     return null;
   }
-  const spec = requireLoader(req);
+  const game = ctx.game;
+  if (game === null) {
+    return null;
+  }
+  const spec = resolveSpec(game, queryFirst(req, "loader"));
   if (spec === null) {
     return null;
   }
   const gameVersion = queryFirst(req, "game_version");
 
-  const r = cachedGet(projectVersionsUrl(project, spec, gameVersion), CATALOGUE_TTL);
-  const err = mapUpstream(r, "PROJECT_NOT_FOUND");
-  if (err !== null) {
-    ErrBox.set(err.status, err.code, err.message);
+  const list = listFiles(project, gameVersion, spec.modLoaderType, 0, 50);
+  if (list === null) {
+    ErrBox.set(502, "UPSTREAM_ERROR", "could not list files from CurseForge");
     return null;
   }
-  return passthrough(r);
+  const w = new JsonWriter();
+  w.beginArr();
+  for (let i = 0; i < list.length; i++) {
+    writeVersion(w, list[i]);
+  }
+  w.endArr();
+  return jsonResponse(200, w.toBytes());
 }
 
 function tagResponse(req: HTTPRequest, params: Map<string, string>, tag: string): HTTPResponse | null {
@@ -203,13 +409,81 @@ function tagResponse(req: HTTPRequest, params: Map<string, string>, tag: string)
   if (ctx === null) {
     return null;
   }
-  const r = cachedGet(tagUrl(tag), TAG_TTL);
-  const err = mapUpstream(r, "NOT_FOUND");
-  if (err !== null) {
-    ErrBox.set(err.status, err.code, err.message);
+  if (!requireApiKey()) {
     return null;
   }
-  return passthrough(r);
+  const game = ctx.game;
+  if (game === null) {
+    return null;
+  }
+
+  const w = new JsonWriter();
+  if (tag == "category") {
+    // The categories tag is fetched before any loader is chosen (the tab
+    // loads it on mount): fall back to the game's mods class when the
+    // request carries no loader instead of rejecting the whole call.
+    const rawLoader = queryFirst(req, "loader");
+    let spec = resolveSpec(game, rawLoader);
+    if (spec === null && !game.loaderAware) {
+      spec = resolveSpec(game, "");
+    }
+    if (spec === null) {
+      spec = resolveSpec(game, "fabric");
+    }
+    if (spec === null) {
+      return null;
+    }
+    const r = cfGet(categoriesUrl(game.cfGameId, spec.classId), TTL_CATEGORIES);
+    const err = mapUpstream(r, "NOT_FOUND");
+    if (err !== null) {
+      ErrBox.set(err.status, err.code, err.message);
+      return null;
+    }
+    const cats = parseCategoriesBytes(r.body);
+    w.beginArr();
+    if (cats !== null) {
+      for (let i = 0; i < cats.length; i++) {
+        const c: CfCategory = cats[i];
+        if (c.isClass) {
+          continue;
+        }
+        w.beginObj();
+        w.key("icon");
+        w.str(c.iconUrl);
+        w.key("name");
+        w.str(c.slug);
+        w.key("project_type");
+        w.str(projectTypeOf(c.classId));
+        w.key("header");
+        w.str("categories");
+        w.endObj();
+      }
+    }
+    w.endArr();
+  } else if (tag == "game_version") {
+    w.beginArr();
+    if (game.code == "hytale") {
+      w.str("Early Access");
+    }
+    w.endArr();
+  } else {
+    // Loaders: the frontend detects the loader from /state, so this tag list
+    // carries no information beyond the known Minecraft loaders.
+    w.beginArr();
+    if (game.loaderAware) {
+      w.str("forge");
+      w.str("neoforge");
+      w.str("fabric");
+      w.str("quilt");
+      w.str("paper");
+      w.str("purpur");
+      w.str("spigot");
+      w.str("craftbukkit");
+      w.str("folia");
+    }
+    w.endArr();
+  }
+  return jsonResponse(200, w.toBytes());
 }
 
 export function handleTagGameVersions(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
@@ -224,27 +498,77 @@ export function handleTagCategories(req: HTTPRequest, params: Map<string, string
   return tagResponse(req, params, "category");
 }
 
-// Fetch a Modrinth icon through the panel, caching the bytes host-side (a day) and
-// telling the browser to cache too. Serving from the plugin's own origin also keeps
-// icons within the panel's img-src content policy.
+// ForgeCDN hosts both mod logos and screenshots. Only that CDN (and its
+// media subdomain) may be proxied, so the icon route can't be turned into an
+// open proxy to arbitrary hosts.
+function isAllowedIconUrl(url: string): bool {
+  return (
+    url.startsWith("https://media.forgecdn.net/") ||
+    url.startsWith("https://www.forgecdn.net/")
+  );
+}
+
+function contentTypeForUrl(url: string): string {
+  let path = url;
+  const q = path.indexOf("?");
+  if (q >= 0) {
+    path = path.substr(0, q);
+  }
+  const lower = path.toLowerCase();
+  if (lower.endsWith(".webp")) {
+    return "image/webp";
+  }
+  if (lower.endsWith(".png")) {
+    return "image/png";
+  }
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  if (lower.endsWith(".gif")) {
+    return "image/gif";
+  }
+  if (lower.endsWith(".svg")) {
+    return "image/svg+xml";
+  }
+  return "image/png";
+}
+
+// Fetch a ForgeCDN image through the panel, caching the bytes host-side (a
+// day) and telling the browser to cache too. Serving from the plugin's own
+// origin also keeps icons within the panel's img-src content policy.
+//
+// The image CDN is public: the request carries no x-api-key header, only a
+// UA, and the bytes are cached under a URL-derived key.
 export function handleIcon(req: HTTPRequest, params: Map<string, string>): HTTPResponse | null {
   // Public route: no server/auth lookup, only strict URL validation.
   const url = queryFirst(req, "url");
-  if (url.length == 0 || !url.startsWith(ICON_PREFIX)) {
-    ErrBox.set(400, "INVALID_INPUT", "icon url must be a cdn.modrinth.com URL");
+  if (url.length == 0 || !isAllowedIconUrl(url)) {
+    ErrBox.set(400, "INVALID_INPUT", "icon url must be a forgecdn.net URL");
     return null;
   }
 
-  const r = cachedGet(url, ICON_TTL);
-  const err = mapUpstream(r, "NOT_FOUND");
-  if (err !== null) {
-    ErrBox.set(err.status, err.code, err.message);
-    return null;
+  const key = "cf:icon:v1:" + sha1Hex(Uint8Array.wrap(String.UTF8.encode(url)));
+  const cached = cacheGet(key);
+  let body: Uint8Array;
+  let fromCache = false;
+  if (cached !== null) {
+    body = cached;
+    fromCache = true;
+  } else {
+    const headers = new Map<string, string>();
+    const resp = fetch("GET", url, headers, 20);
+    if (resp === null || resp.error.length != 0 || resp.statusCode != 200) {
+      const status = resp === null ? 502 : resp.statusCode;
+      ErrBox.set(status == 404 ? 404 : 502, status == 404 ? "NOT_FOUND" : "UPSTREAM_ERROR", "icon fetch failed from forgecdn.net");
+      return null;
+    }
+    body = resp.body;
+    cacheSet(key, body, ICON_TTL);
   }
 
   const headers = new Map<string, string>();
   headers.set("Content-Type", contentTypeForUrl(url));
   headers.set("Cache-Control", "public, max-age=86400");
-  headers.set("X-Cache", r.fromCache ? "HIT" : "MISS");
-  return new HTTPResponse(200, headers, r.body);
+  headers.set("X-Cache", fromCache ? "HIT" : "MISS");
+  return new HTTPResponse(200, headers, body);
 }

@@ -1,6 +1,6 @@
 // CurseForge Core API client: URL construction, the x-api-key header, host-cache
 // wrapping of GET responses, and typed fetches for the mod/file data the backend
-// must parse. Mirrors assembly/modrinth/client.ts intentionally — the handlers
+// must parse. The handlers
 // are swapped in Fase 3 and the shape stays familiar.
 //
 // Verified quirks (docs/CF-API-NOTAS.md):

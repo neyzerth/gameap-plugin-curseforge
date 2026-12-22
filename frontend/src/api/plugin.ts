@@ -127,11 +127,12 @@ export async function uninstall(pluginId: string, serverId: number, project: str
   return res.data;
 }
 
-// Build a same-origin URL that proxies a Modrinth icon through the plugin backend
-// (cached, and within the panel's img-src policy). Non-Modrinth or empty urls yield
-// an empty string so the <img> simply renders nothing.
+// Build a same-origin URL that proxies a CurseForge (ForgeCDN) icon through
+// the plugin backend (cached, and within the panel's img-src policy).
+// Non-ForgecDN or empty urls yield an empty string so the <img> simply
+// renders nothing.
 export function iconProxyUrl(pluginId: string, serverId: number, url: string | undefined | null): string {
-  if (!url || url.indexOf("https://cdn.modrinth.com/") !== 0) {
+  if (!url || (url.indexOf("https://media.forgecdn.net/") !== 0 && url.indexOf("https://www.forgecdn.net/") !== 0)) {
     return "";
   }
   return `${base(pluginId)}/servers/${serverId}/modrinth/icon?url=${encodeURIComponent(url)}`;

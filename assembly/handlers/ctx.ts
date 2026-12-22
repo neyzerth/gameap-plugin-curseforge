@@ -2,7 +2,7 @@
 // is supported, and (for filesystem operations) its node and absolute directory.
 
 import { getServer, getGame, getNode } from "../host/entities";
-import { isSupportedGame } from "../catalog/games";
+import { GameSpec, resolveGame } from "../catalog/games";
 import { joinPath } from "../core/paths";
 import { ErrBox } from "../http/response";
 
@@ -27,6 +27,7 @@ export class ServerCtx {
   gameCode: string;
   engine: string;
   rootAbs: string;
+  game: GameSpec | null;
 
   constructor(serverId: u64) {
     this.serverId = serverId;
@@ -34,6 +35,7 @@ export class ServerCtx {
     this.gameCode = "";
     this.engine = "";
     this.rootAbs = "";
+    this.game = null;
   }
 
   // Resolve from the raw {id} path segment. On any failure sets ErrBox and returns null.
@@ -57,7 +59,8 @@ export class ServerCtx {
       return null;
     }
 
-    if (!isSupportedGame(game.code)) {
+    const gameSpec = resolveGame(game.code);
+    if (gameSpec === null) {
       ErrBox.set(422, "UNSUPPORTED_GAME", "this plugin supports Minecraft and Hytale servers only");
       return null;
     }
@@ -65,6 +68,7 @@ export class ServerCtx {
     const ctx = new ServerCtx(serverId);
     ctx.gameCode = game.code;
     ctx.engine = game.engine;
+    ctx.game = gameSpec;
 
     if (needNode) {
       const node = getNode(server.dsId);

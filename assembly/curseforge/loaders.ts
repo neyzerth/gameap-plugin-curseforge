@@ -39,8 +39,17 @@ function names(arr: string[]): string[] {
   return arr;
 }
 
-// Resolve a loader name (case-insensitive). Returns null for unknown loaders;
-// returns a `supported = false` spec for vanilla so callers can show a notice.
+// Resolve a loader name (case-insensitive) for the given game. Returns null
+// for unknown loaders; returns a `supported = false` spec for vanilla so
+// callers can show a notice. Games without a loader concept (Hytale) ignore
+// the raw value and resolve to the implicit spec.
+export function resolveCfLoaderForGame(gameCode: string, raw: string): CfLoaderSpec | null {
+  if (gameCode.toLowerCase() == "hytale") {
+    return new CfLoaderSpec("hytale", true, 9137, 0, names([]), "mods");
+  }
+  return resolveCfLoader(raw);
+}
+
 export function resolveCfLoader(raw: string): CfLoaderSpec | null {
   const l = raw.toLowerCase();
 
