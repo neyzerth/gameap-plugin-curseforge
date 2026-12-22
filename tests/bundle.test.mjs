@@ -25,6 +25,8 @@ describe.skipIf(!existsSync(distJs))("frontend bundle embedding", () => {
     const code = readFileSync(distJs, "utf8");
     expect(code.startsWith("const curseForgePlugin = (function() {")).toBe(true);
     expect(code.trimEnd().endsWith("export { curseForgePlugin };")).toBe(true);
-    expect(code).toContain("return $0;\n})();");
+    // The returned internal name is Rollup-generated ($0, $1, …); assert the
+    // shape rather than the literal.
+    expect(code).toMatch(/return [A-Za-z_$][\w$]*;\n\}\)\(\);/);
   });
 });
