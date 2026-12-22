@@ -28,7 +28,10 @@ export const curseForgePlugin: PluginDefinition = {
       section: "admin",
       icon: "key",
       text: "@:settings_title",
-      route: { name: "curseforge-settings" },
+      // The panel registers plugin routes as `plugin.<pluginId>.<route.name>`
+      // (store/plugins: name: `plugin.${pluginId}.${route.name}`), so the menu
+      // item must point at the fully-qualified route name.
+      route: { name: "plugin.curseforge.settings" },
       order: 200,
       adminOnly: true,
     },
