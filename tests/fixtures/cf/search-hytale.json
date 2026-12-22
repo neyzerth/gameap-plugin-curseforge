@@ -1,0 +1,776 @@
+{
+  "data": [
+    {
+      "screenshots": [],
+      "id": 1434377,
+      "gameId": 70216,
+      "name": "[Jot's] Mushroom Coffee",
+      "slug": "mushroom-coffee",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/hytale/mods/mushroom-coffee",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "Mushroom Coffee adds drinkable mushroom coffee providing a short surge of health and stamina regeneration.",
+      "status": 4,
+      "downloadCount": 1315,
+      "favoriteCount": 11,
+      "isFeatured": false,
+      "primaryCategoryId": 9288,
+      "categories": [
+        {
+          "id": 9290,
+          "gameId": 70216,
+          "name": "Miscellaneous",
+          "slug": "miscellaneous",
+          "url": "https://www.curseforge.com/hytale/mods/miscellaneous",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/259/639032879379445764.png",
+          "dateModified": "2026-01-06T09:18:57.95Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        },
+        {
+          "id": 9288,
+          "gameId": 70216,
+          "name": "Food\\Farming",
+          "slug": "food-farming",
+          "url": "https://www.curseforge.com/hytale/mods/food-farming",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/256/639032879019967065.png",
+          "dateModified": "2026-01-06T09:18:22.057Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        },
+        {
+          "id": 9211,
+          "gameId": 70216,
+          "name": "Furniture",
+          "slug": "furniture",
+          "url": "https://www.curseforge.com/hytale/mods/furniture",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/257/639032879095686940.png",
+          "dateModified": "2026-01-06T09:18:29.647Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        },
+        {
+          "id": 9212,
+          "gameId": 70216,
+          "name": "Gameplay",
+          "slug": "gameplay",
+          "url": "https://www.curseforge.com/hytale/mods/gameplay",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/269/639032882271434549.png",
+          "dateModified": "2026-01-06T09:23:47.207Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        }
+      ],
+      "classId": 9137,
+      "authors": [
+        {
+          "id": 136715784,
+          "name": "JotMods",
+          "url": "https://www.curseforge.com/members/jotmods",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1622/2/639042819153735672.png",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 1621973,
+        "modId": 1434377,
+        "title": "639042811668967282.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1621/973/256/256/639042811668967282.png",
+        "url": "https://media.forgecdn.net/avatars/1621/973/639042811668967282.png"
+      },
+      "mainFileId": 7490567,
+      "latestFiles": [
+        {
+          "id": 7490567,
+          "gameId": 70216,
+          "modId": 1434377,
+          "isAvailable": true,
+          "displayName": "[Jot's] Mushroom Coffee.zip",
+          "fileName": "[Jot's] Mushroom Coffee.zip",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "eba18014ba92d589138bca08440c1443835205ac",
+              "algo": 1
+            },
+            {
+              "value": "dcb8d3d1d44d2da16e67498fe2d4fd85",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-01-19T20:55:48.043Z",
+          "fileLength": 28832,
+          "downloadCount": 168,
+          "fileSizeOnDisk": 58974,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Early Access"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Early Access",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+              "gameVersionTypeId": 65437
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 2571347212,
+          "modules": [
+            {
+              "name": "Common",
+              "fingerprint": 1063086157
+            },
+            {
+              "name": "Server",
+              "fingerprint": 3426223384
+            },
+            {
+              "name": "manifest.json",
+              "fingerprint": 2226150193
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "Early Access",
+          "fileId": 7490567,
+          "filename": "[Jot's] Mushroom Coffee.zip",
+          "releaseType": 1,
+          "gameVersionTypeId": 65437
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-01-18T10:20:46.33Z",
+      "dateModified": "2026-01-19T21:00:08.247Z",
+      "dateReleased": "2026-01-19T20:55:48.043Z",
+      "allowModDistribution": false,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "All Rights Reserved",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [],
+      "id": 1444460,
+      "gameId": 70216,
+      "name": "[ONE PIECE] Baby Luffy NPC",
+      "slug": "one-piece-baby-luffy-npc",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/hytale/mods/one-piece-baby-luffy-npc",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "This mod adds Baby Luffy as an NPC to Hytale. ⭐",
+      "status": 4,
+      "downloadCount": 354,
+      "favoriteCount": 2,
+      "isFeatured": false,
+      "primaryCategoryId": 9283,
+      "categories": [
+        {
+          "id": 9283,
+          "gameId": 70216,
+          "name": "Mobs\\Characters",
+          "slug": "mobs-characters",
+          "url": "https://www.curseforge.com/hytale/mods/mobs-characters",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/261/639032879465302639.png",
+          "dateModified": "2026-01-06T09:19:06.6Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        }
+      ],
+      "classId": 9137,
+      "authors": [
+        {
+          "id": 118261653,
+          "name": "FladschiTari",
+          "url": "https://www.curseforge.com/members/fladschitari",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1624/397/639043579973788132.jpeg",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 1642217,
+        "modId": 1444460,
+        "title": "639049674661084485.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1642/217/256/256/639049674661084485.png",
+        "url": "https://media.forgecdn.net/avatars/1642/217/639049674661084485.png"
+      },
+      "mainFileId": 7526457,
+      "latestFiles": [
+        {
+          "id": 7526457,
+          "gameId": 70216,
+          "modId": 1444460,
+          "isAvailable": true,
+          "displayName": "Baby_Luffy.zip",
+          "fileName": "Baby_Luffy.zip",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "d6dc79b4ba115f24e08ce1e99ed1b248d9549828",
+              "algo": 1
+            },
+            {
+              "value": "e692137c433828af740da18e331d16ed",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-01-25T19:51:23.04Z",
+          "fileLength": 20794,
+          "downloadCount": 21,
+          "fileSizeOnDisk": 68907,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Early Access"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Early Access",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+              "gameVersionTypeId": 65437
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 1447010370,
+          "modules": [
+            {
+              "name": "Common",
+              "fingerprint": 1081825907
+            },
+            {
+              "name": "Server",
+              "fingerprint": 1504504244
+            },
+            {
+              "name": "manifest.json",
+              "fingerprint": 773244885
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "Early Access",
+          "fileId": 7526457,
+          "filename": "Baby_Luffy.zip",
+          "releaseType": 1,
+          "gameVersionTypeId": 65437
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-01-26T13:40:35.77Z",
+      "dateModified": "2026-01-26T13:46:31.407Z",
+      "dateReleased": "2026-01-25T19:51:23.04Z",
+      "allowModDistribution": false,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "All Rights Reserved",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [],
+      "id": 1443203,
+      "gameId": 70216,
+      "name": "[ONE PIECE] Nami Plushie ⭐",
+      "slug": "one-piece-nami-plushie",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/hytale/mods/one-piece-nami-plushie",
+        "wikiUrl": "",
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "This mod adds Nami from One Piece as a Plushie 🏴‍☠️",
+      "status": 4,
+      "downloadCount": 375,
+      "favoriteCount": 1,
+      "isFeatured": false,
+      "primaryCategoryId": 9211,
+      "categories": [
+        {
+          "id": 9211,
+          "gameId": 70216,
+          "name": "Furniture",
+          "slug": "furniture",
+          "url": "https://www.curseforge.com/hytale/mods/furniture",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/257/639032879095686940.png",
+          "dateModified": "2026-01-06T09:18:29.647Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        }
+      ],
+      "classId": 9137,
+      "authors": [
+        {
+          "id": 118261653,
+          "name": "FladschiTari",
+          "url": "https://www.curseforge.com/members/fladschitari",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1624/397/639043579973788132.jpeg",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 1639450,
+        "modId": 1443203,
+        "title": "639048777063062880.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1639/450/256/256/639048777063062880.png",
+        "url": "https://media.forgecdn.net/avatars/1639/450/639048777063062880.png"
+      },
+      "mainFileId": 7527253,
+      "latestFiles": [
+        {
+          "id": 7527253,
+          "gameId": 70216,
+          "modId": 1443203,
+          "isAvailable": true,
+          "displayName": "Nami_Plushie.zip",
+          "fileName": "Nami_Plushie.zip",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "232036b0e2d30d3f15bb3dc8b0b428e5abb68215",
+              "algo": 1
+            },
+            {
+              "value": "2e656f28e92fb71cbe402c26c9c49483",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-01-25T22:16:22.78Z",
+          "fileLength": 18026,
+          "downloadCount": 34,
+          "fileSizeOnDisk": 53496,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Early Access"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Early Access",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+              "gameVersionTypeId": 65437
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 3925917170,
+          "modules": [
+            {
+              "name": "Common",
+              "fingerprint": 2836756922
+            },
+            {
+              "name": "Server",
+              "fingerprint": 4226366645
+            },
+            {
+              "name": "manifest.json",
+              "fingerprint": 4248278175
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "Early Access",
+          "fileId": 7527253,
+          "filename": "Nami_Plushie.zip",
+          "releaseType": 1,
+          "gameVersionTypeId": 65437
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-01-26T13:15:54.643Z",
+      "dateModified": "2026-01-26T13:21:30.093Z",
+      "dateReleased": "2026-01-25T22:16:22.78Z",
+      "allowModDistribution": false,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "All Rights Reserved",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [
+        {
+          "id": 1543553,
+          "modId": 1466994,
+          "title": "Captura de pantalla 2026-02-19 222358.png",
+          "description": "Captura de pantalla 2026-02-19 222358.png",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1543/553/310/172/captura-de-pantalla-2026-02-19-222358-png.png",
+          "url": "https://media.forgecdn.net/attachments/1543/553/captura-de-pantalla-2026-02-19-222358-png.png"
+        },
+        {
+          "id": 1543552,
+          "modId": 1466994,
+          "title": "Captura de pantalla 2026-02-19 222344.png",
+          "description": "Captura de pantalla 2026-02-19 222344.png",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1543/552/310/172/captura-de-pantalla-2026-02-19-222344-png.png",
+          "url": "https://media.forgecdn.net/attachments/1543/552/captura-de-pantalla-2026-02-19-222344-png.png"
+        },
+        {
+          "id": 1543551,
+          "modId": 1466994,
+          "title": "Captura de pantalla 2026-02-19 221721.png",
+          "description": "Captura de pantalla 2026-02-19 221721.png",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1543/551/310/172/captura-de-pantalla-2026-02-19-221721-png.png",
+          "url": "https://media.forgecdn.net/attachments/1543/551/captura-de-pantalla-2026-02-19-221721-png.png"
+        },
+        {
+          "id": 1543550,
+          "modId": 1466994,
+          "title": "Captura de pantalla 2026-02-19 221705.png",
+          "description": "Captura de pantalla 2026-02-19 221705.png",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1543/550/310/172/captura-de-pantalla-2026-02-19-221705-png.png",
+          "url": "https://media.forgecdn.net/attachments/1543/550/captura-de-pantalla-2026-02-19-221705-png.png"
+        },
+        {
+          "id": 1543549,
+          "modId": 1466994,
+          "title": "Captura de pantalla 2026-02-19 221553.png",
+          "description": "Captura de pantalla 2026-02-19 221553.png",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1543/549/310/172/captura-de-pantalla-2026-02-19-221553-png.png",
+          "url": "https://media.forgecdn.net/attachments/1543/549/captura-de-pantalla-2026-02-19-221553-png.png"
+        }
+      ],
+      "id": 1466994,
+      "gameId": 70216,
+      "name": "[Quetzal]AquaMounts",
+      "slug": "quetzal-aquamounts",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/hytale/mods/quetzal-aquamounts",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "AquaMounts for travel",
+      "status": 4,
+      "downloadCount": 96,
+      "favoriteCount": 3,
+      "isFeatured": false,
+      "primaryCategoryId": 9289,
+      "categories": [
+        {
+          "id": 9212,
+          "gameId": 70216,
+          "name": "Gameplay",
+          "slug": "gameplay",
+          "url": "https://www.curseforge.com/hytale/mods/gameplay",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/269/639032882271434549.png",
+          "dateModified": "2026-01-06T09:23:47.207Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        },
+        {
+          "id": 9289,
+          "gameId": 70216,
+          "name": "Utility",
+          "slug": "utility",
+          "url": "https://www.curseforge.com/hytale/mods/utility",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/265/639032879777882164.png",
+          "dateModified": "2026-01-06T09:19:37.793Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        }
+      ],
+      "classId": 9137,
+      "authors": [
+        {
+          "id": 137648990,
+          "name": "Quetzal_Coatl_MX",
+          "url": "https://www.curseforge.com/members/quetzal_coatl_mx",
+          "avatarUrl": "https://lh3.googleusercontent.com/a/ACg8ocLWkDgWK9DtYAbwBj7K7GNevbT6kKNXgojGwW0rP-8PU7kJ1yo=s96-c",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 1687695,
+        "modId": 1466994,
+        "title": "639071585605090358.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1687/695/256/256/639071585605090358.png",
+        "url": "https://media.forgecdn.net/avatars/1687/695/639071585605090358.png"
+      },
+      "mainFileId": 7652087,
+      "latestFiles": [
+        {
+          "id": 7652087,
+          "gameId": 70216,
+          "modId": 1466994,
+          "isAvailable": true,
+          "displayName": "[Quetzal]AquaMount.zip",
+          "fileName": "[Quetzal]AquaMount.zip",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "9bd06778802f9a9d7a2ce292d9e7c1ff304ca2da",
+              "algo": 1
+            },
+            {
+              "value": "5bd6f90889cb436a632a3ecad94daab6",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-02-20T04:32:19.39Z",
+          "fileLength": 322745,
+          "downloadCount": 10,
+          "fileSizeOnDisk": 441850,
+          "downloadUrl": "https://edge.forgecdn.net/files/7652/87/%5bQuetzal%5dAquaMount.zip",
+          "gameVersions": [
+            "Early Access"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Early Access",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+              "gameVersionTypeId": 65437
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 1270363874,
+          "modules": [
+            {
+              "name": "Common",
+              "fingerprint": 1907717958
+            },
+            {
+              "name": "Server",
+              "fingerprint": 1133215194
+            },
+            {
+              "name": "manifest.json",
+              "fingerprint": 3730470534
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "Early Access",
+          "fileId": 7652087,
+          "filename": "[Quetzal]AquaMount.zip",
+          "releaseType": 1,
+          "gameVersionTypeId": 65437
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-02-21T07:01:56.143Z",
+      "dateModified": "2026-02-21T07:07:02.51Z",
+      "dateReleased": "2026-02-20T04:32:19.39Z",
+      "allowModDistribution": true,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "Public Domain",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [
+        {
+          "id": 1468035,
+          "modId": 1429191,
+          "title": "photo_2026-01-15_01-04-02.jpg",
+          "description": "photo_2026-01-15_01-04-02.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1468/35/310/172/photo_2026-01-15_01-04-02-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/1468/35/photo_2026-01-15_01-04-02-jpg.jpg"
+        },
+        {
+          "id": 1468034,
+          "modId": 1429191,
+          "title": "photo_2026-01-15_01-04-02 (2).jpg",
+          "description": "photo_2026-01-15_01-04-02 (2).jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/1468/34/310/172/photo_2026-01-15_01-04-02-2-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/1468/34/photo_2026-01-15_01-04-02-2-jpg.jpg"
+        }
+      ],
+      "id": 1429191,
+      "gameId": 70216,
+      "name": "[RMK] RUS Language",
+      "slug": "rmk-rus-language",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/hytale/mods/rmk-rus-language",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "AI-powered translation of the entire game into Russian",
+      "status": 4,
+      "downloadCount": 1393,
+      "favoriteCount": 1,
+      "isFeatured": false,
+      "primaryCategoryId": 9213,
+      "categories": [
+        {
+          "id": 9213,
+          "gameId": 70216,
+          "name": "Quality of Life",
+          "slug": "qol",
+          "url": "https://www.curseforge.com/hytale/mods/qol",
+          "iconUrl": "https://media.forgecdn.net/avatars/1598/264/639032879702475646.png",
+          "dateModified": "2026-01-06T09:19:30.25Z",
+          "isClass": false,
+          "classId": 9137,
+          "parentCategoryId": 9137
+        }
+      ],
+      "classId": 9137,
+      "authors": [
+        {
+          "id": 103089186,
+          "name": "Ramochnick",
+          "url": "https://www.curseforge.com/members/ramochnick",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1612/441/639039889082601768.jpeg",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 1612462,
+        "modId": 1429191,
+        "title": "639039897634002875.jpg",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/1612/462/256/256/639039897634002875.jpg",
+        "url": "https://media.forgecdn.net/avatars/1612/462/639039897634002875.jpg"
+      },
+      "mainFileId": 7459853,
+      "latestFiles": [
+        {
+          "id": 7459853,
+          "gameId": 70216,
+          "modId": 1429191,
+          "isAvailable": true,
+          "displayName": "RMK-RUS-Language.zip",
+          "fileName": "RMK-RUS-Language.zip",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "a850fd8015534aa90e811947302982054b64a3e2",
+              "algo": 1
+            },
+            {
+              "value": "47e667ddd0e25481ba8d524dd3ce57fa",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-01-14T18:34:21.473Z",
+          "fileLength": 1572949,
+          "downloadCount": 166,
+          "fileSizeOnDisk": 1569409,
+          "downloadUrl": "https://edge.forgecdn.net/files/7459/853/RMK-RUS-Language.zip",
+          "gameVersions": [
+            "Early Access"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Early Access",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2025-11-17T00:00:00Z",
+              "gameVersionTypeId": 65437
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 3354383471,
+          "modules": [
+            {
+              "name": "manifest.json",
+              "fingerprint": 2522677553
+            },
+            {
+              "name": "package",
+              "fingerprint": 630590081
+            },
+            {
+              "name": "README.txt",
+              "fingerprint": 379118445
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "Early Access",
+          "fileId": 7459853,
+          "filename": "RMK-RUS-Language.zip",
+          "releaseType": 1,
+          "gameVersionTypeId": 65437
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-01-15T08:50:28.297Z",
+      "dateModified": "2026-01-15T11:26:46.24Z",
+      "dateReleased": "2026-01-14T18:34:21.473Z",
+      "allowModDistribution": true,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "MIT License",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    }
+  ],
+  "pagination": {
+    "index": 0,
+    "pageSize": 5,
+    "resultCount": 5,
+    "totalCount": 6426
+  }
+}

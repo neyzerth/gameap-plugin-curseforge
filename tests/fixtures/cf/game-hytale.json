@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": 70216,
+    "name": "Hytale",
+    "slug": "hytale",
+    "dateModified": "2026-01-14T05:19:15.423Z",
+    "assets": {
+      "iconUrl": "https://media.forgecdn.net/avatars/1524/507/638989900160249730.png",
+      "tileUrl": "https://media.forgecdn.net/game-box-art/70216_fa616440-8ef1-4dd1-80dc-1bd2b2d92fc0.jpg",
+      "coverUrl": "https://cfcore-assets.forgecdn.net/game-covers/03280f8d-059b-496c-9f0c-7333fc0c8cc3.png"
+    },
+    "status": 6,
+    "apiStatus": 2,
+    "supportedFeatures": {
+      "supportModSubscriptions": false
+    }
+  }
+}

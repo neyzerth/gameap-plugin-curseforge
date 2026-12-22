@@ -1,0 +1,2030 @@
+{
+  "data": [
+    {
+      "screenshots": [
+        {
+          "id": 2219800,
+          "modId": 1810917,
+          "title": "elytra-amethyst-glowing.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/800/310/172/elytra-amethyst-glowing-16x9-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/800/elytra-amethyst-glowing-16x9-png.png"
+        },
+        {
+          "id": 2219801,
+          "modId": 1810917,
+          "title": "player-amethyst-glowing.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/801/310/172/player-amethyst-glowing-16x9-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/801/player-amethyst-glowing-16x9-png.png"
+        },
+        {
+          "id": 2219802,
+          "modId": 1810917,
+          "title": "player-quartz-glowing.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/802/310/172/player-quartz-glowing-16x9-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/802/player-quartz-glowing-16x9-png.png"
+        },
+        {
+          "id": 2219803,
+          "modId": 1810917,
+          "title": "smithing-table-recipe.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/803/310/172/smithing-table-recipe-crop-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/803/smithing-table-recipe-crop-png.png"
+        },
+        {
+          "id": 2219804,
+          "modId": 1810917,
+          "title": "smithing-table-tooltip.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/804/310/172/smithing-table-tooltip-crop-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/804/smithing-table-tooltip-crop-png.png"
+        },
+        {
+          "id": 2219805,
+          "modId": 1810917,
+          "title": "player-emerald-glowing.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/805/310/172/player-emerald-glowing-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/805/player-emerald-glowing-png.png"
+        },
+        {
+          "id": 2219806,
+          "modId": 1810917,
+          "title": "item-frame-glowing.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/806/310/172/item-frame-glowing-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/806/item-frame-glowing-png.png"
+        },
+        {
+          "id": 2219807,
+          "modId": 1810917,
+          "title": "armor-stands-closeup.png",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2219/807/310/172/armor-stands-closeup-png.png",
+          "url": "https://media.forgecdn.net/attachments/2219/807/armor-stands-closeup-png.png"
+        }
+      ],
+      "id": 1810917,
+      "gameId": 432,
+      "name": "Glowing Trims",
+      "slug": "glowing-trims",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/glowing-trims",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "Make armor and elytra trims glow. Put a trim on, add a glow ink sac at the smithing table, and it shines in the dark with bloom and light. Take it off again with a normal ink sac. Works with Elytra Trims and Sodium Dynamic Lights.",
+      "status": 4,
+      "downloadCount": 1246,
+      "favoriteCount": 14,
+      "isFeatured": false,
+      "primaryCategoryId": 424,
+      "categories": [
+        {
+          "id": 424,
+          "gameId": 432,
+          "name": "Cosmetic",
+          "slug": "cosmetic",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/cosmetic",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/39/635351497555976928.png",
+          "dateModified": "2014-05-08T17:42:35.597Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 434,
+          "gameId": 432,
+          "name": "Armor, Tools, and Weapons",
+          "slug": "armor-weapons-tools",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/armor-weapons-tools",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/47/635351498790409758.png",
+          "dateModified": "2014-05-08T17:44:39.057Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        }
+      ],
+      "classId": 6,
+      "authors": [
+        {
+          "id": 113878825,
+          "name": "Lumenforge",
+          "url": "https://www.curseforge.com/members/lumenforge",
+          "avatarUrl": "https://media.forgecdn.net/avatars/2196/612/639300161536350997.png",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 2213570,
+        "modId": 1810917,
+        "title": "639304558922639328.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2213/570/256/256/639304558922639328.png",
+        "url": "https://media.forgecdn.net/avatars/2213/570/639304558922639328.png"
+      },
+      "mainFileId": 9654572,
+      "latestFiles": [
+        {
+          "id": 9654572,
+          "gameId": 432,
+          "modId": 1810917,
+          "isAvailable": true,
+          "displayName": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+          "fileName": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "749d98ced31392959cb28dc120e8240b645ecec8",
+              "algo": 1
+            },
+            {
+              "value": "cb7b065dba424fc54d426186746c3561",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-11-16T20:49:35.807Z",
+          "fileLength": 96703,
+          "downloadCount": 29,
+          "fileSizeOnDisk": 131515,
+          "downloadUrl": "https://edge.forgecdn.net/files/9654/572/glowingtrims-0.1.0-neoforge-1.21.1.jar",
+          "gameVersions": [
+            "Client",
+            "1.21.1",
+            "NeoForge",
+            "Server"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "1.21.1",
+              "gameVersionPadded": "0000000001.0000000021.0000000001",
+              "gameVersion": "1.21.1",
+              "gameVersionReleaseDate": "2024-08-08T15:17:53.787Z",
+              "gameVersionTypeId": 77784
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "Server",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 2736491872,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 2169948285
+            },
+            {
+              "name": "com",
+              "fingerprint": 2819339778
+            },
+            {
+              "name": "glowingtrims.mixins.json",
+              "fingerprint": 1779483091
+            },
+            {
+              "name": "logo.png",
+              "fingerprint": 2149485556
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3542833972
+            },
+            {
+              "name": "data",
+              "fingerprint": 3170481802
+            },
+            {
+              "name": "LICENSE",
+              "fingerprint": 3371371795
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 9654572,
+          "filename": "glowingtrims-0.1.0-neoforge-1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-11-17T13:05:43.107Z",
+      "dateModified": "2026-11-17T13:08:09.63Z",
+      "dateReleased": "2026-11-16T20:49:35.807Z",
+      "allowModDistribution": true,
+      "gamePopularityRank": 999999,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "MIT License",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [
+        {
+          "id": 2320773,
+          "modId": 1847408,
+          "title": "image-attachment_dc59900a-2254-4fd1-9034-014441ba32fd.jpg",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/773/310/172/01_callout_hud_create_jammed-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/773/01_callout_hud_create_jammed-jpg.jpg"
+        },
+        {
+          "id": 2320774,
+          "modId": 1847408,
+          "title": "02_wall_piercing_xray.jpg",
+          "description": "02_wall_piercing_xray.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/774/310/172/02_wall_piercing_xray-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/774/02_wall_piercing_xray-jpg.jpg"
+        },
+        {
+          "id": 2320775,
+          "modId": 1847408,
+          "title": "image-attachment_443169b2-c054-4d49-a7e6-47103fb7e490.jpg",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/775/310/172/03_radial_wheel_heatmap-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/775/03_radial_wheel_heatmap-jpg.jpg"
+        },
+        {
+          "id": 2320780,
+          "modId": 1847408,
+          "title": "image-attachment_5d9d4963-1083-487f-8ea1-7a83566208b3.jpg",
+          "description": "",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/780/310/172/08_ae2_me_drive_disk_full-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/780/08_ae2_me_drive_disk_full-jpg.jpg"
+        },
+        {
+          "id": 2320776,
+          "modId": 1847408,
+          "title": "04_live_fluid_sparkline.jpg",
+          "description": "04_live_fluid_sparkline.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/776/310/172/04_live_fluid_sparkline-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/776/04_live_fluid_sparkline-jpg.jpg"
+        },
+        {
+          "id": 2320777,
+          "modId": 1847408,
+          "title": "05_directional_flow_pulses.jpg",
+          "description": "05_directional_flow_pulses.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/777/310/172/05_directional_flow_pulses-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/777/05_directional_flow_pulses-jpg.jpg"
+        },
+        {
+          "id": 2320778,
+          "modId": 1847408,
+          "title": "06_storage_layer_filter.jpg",
+          "description": "06_storage_layer_filter.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/778/310/172/06_storage_layer_filter-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/778/06_storage_layer_filter-jpg.jpg"
+        },
+        {
+          "id": 2320779,
+          "modId": 1847408,
+          "title": "07_normal_view_before_xray.jpg",
+          "description": "07_normal_view_before_xray.jpg",
+          "thumbnailUrl": "https://media.forgecdn.net/attachments/thumbnails/2320/779/310/172/07_normal_view_before_xray-jpg.jpg",
+          "url": "https://media.forgecdn.net/attachments/2320/779/07_normal_view_before_xray-jpg.jpg"
+        }
+      ],
+      "id": 1847408,
+      "gameId": 432,
+      "name": "InfraRay:  Logistics  X-Ray",
+      "slug": "infraray-logistics-x-ray",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/infraray-logistics-x-ray",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "See pipes, cables, belts, ME/RS networks & bottlenecks through walls with a CAD telemetry HUD, 3D arrow flow pulses, per-mod filter & heatmaps. Native Mekanism, AE2, RS2, Create, Pipez, Powah, LaserIO, Flux Networks, Iris & Sodium ready.",
+      "status": 4,
+      "downloadCount": 152,
+      "favoriteCount": 2,
+      "isFeatured": false,
+      "primaryCategoryId": 5191,
+      "categories": [
+        {
+          "id": 5191,
+          "gameId": 432,
+          "name": "Utility & QoL",
+          "slug": "utility-qol",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/utility-qol",
+          "iconUrl": "https://media.forgecdn.net/avatars/456/558/637727379086405233.png",
+          "dateModified": "2021-11-17T11:45:09.143Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 423,
+          "gameId": 432,
+          "name": "Map and Information",
+          "slug": "map-information",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/map-information",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/38/635351497437388438.png",
+          "dateModified": "2014-05-08T17:42:23.74Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 424,
+          "gameId": 432,
+          "name": "Cosmetic",
+          "slug": "cosmetic",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/cosmetic",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/39/635351497555976928.png",
+          "dateModified": "2014-05-08T17:42:35.597Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 412,
+          "gameId": 432,
+          "name": "Technology",
+          "slug": "technology",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/technology",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/27/635351494745973439.png",
+          "dateModified": "2014-05-08T17:37:54.597Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        }
+      ],
+      "classId": 6,
+      "authors": [
+        {
+          "id": 103661248,
+          "name": "Yasivion",
+          "url": "https://www.curseforge.com/members/yasivion",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1965/513/639215291616638413.jpeg",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 2263899,
+        "modId": 1847408,
+        "title": "639318408457591427.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2263/899/256/256/639318408457591427.png",
+        "url": "https://media.forgecdn.net/avatars/2263/899/639318408457591427.png"
+      },
+      "mainFileId": 10453009,
+      "latestFiles": [
+        {
+          "id": 10453009,
+          "gameId": 432,
+          "modId": 1847408,
+          "isAvailable": true,
+          "displayName": "infraray-1.2.0.jar",
+          "fileName": "infraray-1.2.0.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "246c552bf827b382f64b00eb59894017f2695825",
+              "algo": 1
+            },
+            {
+              "value": "e3fb1139433a872463546646cb18c65e",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-12-19T21:14:32.027Z",
+          "fileLength": 910210,
+          "downloadCount": 12,
+          "fileSizeOnDisk": 1256621,
+          "downloadUrl": "https://edge.forgecdn.net/files/10453/9/infraray-1.2.0.jar",
+          "gameVersions": [
+            "Client",
+            "1.21.1",
+            "NeoForge",
+            "Server"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "1.21.1",
+              "gameVersionPadded": "0000000001.0000000021.0000000001",
+              "gameVersion": "1.21.1",
+              "gameVersionReleaseDate": "2024-08-08T15:17:53.787Z",
+              "gameVersionTypeId": 77784
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "Server",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 3536571247,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 1098236884
+            },
+            {
+              "name": "com",
+              "fingerprint": 985872376
+            },
+            {
+              "name": "icon.png",
+              "fingerprint": 676630290
+            },
+            {
+              "name": "assets",
+              "fingerprint": 1701884043
+            },
+            {
+              "name": "LICENSE_infraray.txt",
+              "fingerprint": 2265217067
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 10453009,
+          "filename": "infraray-1.2.0.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-12-03T13:51:49.323Z",
+      "dateModified": "2026-12-19T21:19:58.117Z",
+      "dateReleased": "2026-12-19T21:14:32.027Z",
+      "allowModDistribution": true,
+      "gamePopularityRank": 121981,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "All Rights Reserved",
+      "thumbsUpCount": 0,
+      "socialLinks": [
+        {
+          "type": 7,
+          "url": "https://www.patreon.com/cw/Yasivion"
+        },
+        {
+          "type": 6,
+          "url": "https://www.instagram.com/yasivion"
+        },
+        {
+          "type": 10,
+          "url": "https://www.youtube.com/@Yasivion"
+        }
+      ],
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [],
+      "id": 1605714,
+      "gameId": 432,
+      "name": "Minecraft Borderless Window",
+      "slug": "minecraft-borderless-window",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/minecraft-borderless-window",
+        "wikiUrl": null,
+        "issuesUrl": "https://github.com/ArrivedBog593/Borderless-Window/issues",
+        "sourceUrl": "https://github.com/ArrivedBog593/Borderless-Window"
+      },
+      "summary": "Borderless fullscreen with a 3-mode system and configurable F11, plus a growing set of video and quality-of-life options Minecraft doesn't expose. Every setting defaults to vanilla. Client-side, no dependencies, optional Sodium integration.",
+      "status": 4,
+      "downloadCount": 17742,
+      "favoriteCount": 23,
+      "isFeatured": false,
+      "primaryCategoryId": 5191,
+      "categories": [
+        {
+          "id": 5191,
+          "gameId": 432,
+          "name": "Utility & QoL",
+          "slug": "utility-qol",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/utility-qol",
+          "iconUrl": "https://media.forgecdn.net/avatars/456/558/637727379086405233.png",
+          "dateModified": "2021-11-17T11:45:09.143Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 6814,
+          "gameId": 432,
+          "name": "Performance",
+          "slug": "performance",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/performance",
+          "iconUrl": "https://media.forgecdn.net/avatars/933/987/638409849610531091.png",
+          "dateModified": "2024-01-16T06:56:01.057Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 426,
+          "gameId": 432,
+          "name": "Addons",
+          "slug": "mc-addons",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/mc-addons",
+          "iconUrl": "https://media.forgecdn.net/avatars/5/998/635351477886290676.png",
+          "dateModified": "2014-05-08T17:09:48.63Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        }
+      ],
+      "classId": 6,
+      "authors": [
+        {
+          "id": 33961722,
+          "name": "ArrivedBog593",
+          "url": "https://www.curseforge.com/members/arrivedbog593",
+          "avatarUrl": "https://media.forgecdn.net/avatars/2327/143/639335077400041524.jpeg",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 2248759,
+        "modId": 1605714,
+        "title": "639314322699059807.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2248/759/256/256/639314322699059807.png",
+        "url": "https://media.forgecdn.net/avatars/2248/759/639314322699059807.png"
+      },
+      "mainFileId": 10518514,
+      "latestFiles": [
+        {
+          "id": 10518513,
+          "gameId": 432,
+          "modId": 1605714,
+          "isAvailable": true,
+          "displayName": "Borderless Window 1.13.2 for Fabric 26.4",
+          "fileName": "borderlesswindow-fabric-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "a97ff00322bcfe2ada22e886f8904074a45d5730",
+              "algo": 1
+            },
+            {
+              "value": "34e8f72738af780a9e8c8df96348d98e",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-12-22T06:15:13.667Z",
+          "fileLength": 482140,
+          "downloadCount": 0,
+          "fileSizeOnDisk": 855435,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Client",
+            "Fabric",
+            "26.4",
+            "26.4.1"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "Fabric",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-09-01T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "26.4",
+              "gameVersionPadded": "0000000026.0000000004",
+              "gameVersion": "26.4",
+              "gameVersionReleaseDate": "2026-12-08T16:48:21.747Z",
+              "gameVersionTypeId": 90730
+            },
+            {
+              "gameVersionName": "26.4.1",
+              "gameVersionPadded": "0000000026.0000000004.0000000001",
+              "gameVersion": "26.4.1",
+              "gameVersionReleaseDate": "2026-12-17T16:48:31.95Z",
+              "gameVersionTypeId": 90730
+            }
+          ],
+          "dependencies": [
+            {
+              "modId": 308702,
+              "relationType": 2
+            },
+            {
+              "modId": 394468,
+              "relationType": 2
+            }
+          ],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 62821743,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 1647589281
+            },
+            {
+              "name": "com",
+              "fingerprint": 3469789975
+            },
+            {
+              "name": "borderlesswindow.fabric.mixins.json",
+              "fingerprint": 895561884
+            },
+            {
+              "name": "borderlesswindow.mixins.json",
+              "fingerprint": 282114410
+            },
+            {
+              "name": "fabric.mod.json",
+              "fingerprint": 3401042456
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3704692683
+            },
+            {
+              "name": "LICENSE_borderlesswindow",
+              "fingerprint": 1676321999
+            }
+          ]
+        },
+        {
+          "id": 10518514,
+          "gameId": 432,
+          "modId": 1605714,
+          "isAvailable": true,
+          "displayName": "Borderless Window 1.13.2 for NeoForge 26.4",
+          "fileName": "borderlesswindow-neoforge-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "6eabbdf4fb026c4936a1495371e4cd94b599b846",
+              "algo": 1
+            },
+            {
+              "value": "e0ffc4157dcd9778ba320ed610aab821",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-12-22T06:15:14.71Z",
+          "fileLength": 235048,
+          "downloadCount": 9,
+          "fileSizeOnDisk": 566853,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Client",
+            "NeoForge",
+            "26.4",
+            "26.4.1"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "26.4",
+              "gameVersionPadded": "0000000026.0000000004",
+              "gameVersion": "26.4",
+              "gameVersionReleaseDate": "2026-12-08T16:48:21.747Z",
+              "gameVersionTypeId": 90730
+            },
+            {
+              "gameVersionName": "26.4.1",
+              "gameVersionPadded": "0000000026.0000000004.0000000001",
+              "gameVersion": "26.4.1",
+              "gameVersionReleaseDate": "2026-12-17T16:48:31.95Z",
+              "gameVersionTypeId": 90730
+            }
+          ],
+          "dependencies": [
+            {
+              "modId": 394468,
+              "relationType": 2
+            }
+          ],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 2384757245,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 2617366893
+            },
+            {
+              "name": "com",
+              "fingerprint": 3103645469
+            },
+            {
+              "name": "borderlesswindow.mixins.json",
+              "fingerprint": 282114410
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3704692683
+            },
+            {
+              "name": "LICENSE_borderlesswindow",
+              "fingerprint": 1676321999
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "26.4",
+          "fileId": 10518514,
+          "filename": "borderlesswindow-neoforge-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 90730,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.4.1",
+          "fileId": 10518514,
+          "filename": "borderlesswindow-neoforge-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 90730,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.4",
+          "fileId": 10518513,
+          "filename": "borderlesswindow-fabric-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 90730,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.4.1",
+          "fileId": 10518513,
+          "filename": "borderlesswindow-fabric-1.13.2-mc26.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 90730,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.2",
+          "fileId": 10268965,
+          "filename": "borderlesswindow-fabric-1.13.1-mc26.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 86297,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.2",
+          "fileId": 10268963,
+          "filename": "borderlesswindow-neoforge-1.13.1-mc26.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 86297,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.3",
+          "fileId": 10268733,
+          "filename": "borderlesswindow-neoforge-1.13.1-mc26.3.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 88556,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.3",
+          "fileId": 10268732,
+          "filename": "borderlesswindow-fabric-1.13.1-mc26.3.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 88556,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.1.2",
+          "fileId": 10266740,
+          "filename": "borderlesswindow-fabric-1.13.0-mc26.1.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.1.2",
+          "fileId": 10266739,
+          "filename": "borderlesswindow-neoforge-1.13.0-mc26.1.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.11",
+          "fileId": 10266442,
+          "filename": "borderlesswindow-fabric-1.13.0-mc1.21.11.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.11",
+          "fileId": 10266441,
+          "filename": "borderlesswindow-neoforge-1.13.0-mc1.21.11.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 10266357,
+          "filename": "borderlesswindow-neoforge-1.13.0-mc1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 10266356,
+          "filename": "borderlesswindow-fabric-1.13.0-mc1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-07-11T09:22:31.85Z",
+      "dateModified": "2026-12-22T06:21:32.787Z",
+      "dateReleased": "2026-12-22T06:15:14.71Z",
+      "allowModDistribution": false,
+      "gamePopularityRank": 16870,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "MIT License",
+      "thumbsUpCount": 0,
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [],
+      "id": 1678000,
+      "gameId": 432,
+      "name": "Mystical Realms Modpack Fixes",
+      "slug": "mystical-realms-modpack-fixes",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/mystical-realms-modpack-fixes",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": "https://github.com/codex-skd/mystical-realms-modpack-fixes"
+      },
+      "summary": "Optional Mixin patches that fix crashes and broken behavior caused by third-party mods on the Mystical Realms modpack: Iris/Sodium, Better Party, NaN health corruption, Nether portal routing, and Dangerous NeoForge boss scaling.",
+      "status": 4,
+      "downloadCount": 2126,
+      "favoriteCount": 0,
+      "isFeatured": false,
+      "primaryCategoryId": 6821,
+      "categories": [
+        {
+          "id": 6821,
+          "gameId": 432,
+          "name": "Bug Fixes",
+          "slug": "bug-fixes",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/bug-fixes",
+          "iconUrl": "https://media.forgecdn.net/avatars/934/473/638410713616155958.png",
+          "dateModified": "2024-01-17T06:56:01.62Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        }
+      ],
+      "classId": 6,
+      "authors": [
+        {
+          "id": 103674200,
+          "name": "LlaGuiT0",
+          "url": "https://www.curseforge.com/members/llaguit0",
+          "avatarUrl": "https://media.forgecdn.net/avatars/1999/230/639229583511144383.png",
+          "userTierInfo": {
+            "tierLevel": 1,
+            "downloadsThreshold": 100000
+          }
+        }
+      ],
+      "logo": {
+        "id": 2021427,
+        "modId": 1678000,
+        "title": "639238763043526775.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2021/427/256/256/639238763043526775.png",
+        "url": "https://media.forgecdn.net/avatars/2021/427/639238763043526775.png"
+      },
+      "mainFileId": 10486008,
+      "latestFiles": [
+        {
+          "id": 8793320,
+          "gameId": 432,
+          "modId": 1678000,
+          "isAvailable": true,
+          "displayName": "Utility Nexus Fixes (0.0.0-beta.3)",
+          "fileName": "utility_nexus_fixes-1.21.1-neoforge-21.1.249-0.0.0-beta.3.jar",
+          "releaseType": 2,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "c53cad6973a2fad767d3da785e206b7a11e4f27a",
+              "algo": 1
+            },
+            {
+              "value": "40b0239eeba0eabc26f4784a70803377",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-09-02T15:15:12.213Z",
+          "fileLength": 1177714,
+          "downloadCount": 35,
+          "fileSizeOnDisk": 1209790,
+          "downloadUrl": "https://edge.forgecdn.net/files/8793/320/utility_nexus_fixes-1.21.1-neoforge-21.1.249-0.0.0-beta.3.jar",
+          "gameVersions": [
+            "Client",
+            "1.21.1",
+            "NeoForge",
+            "Server"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "1.21.1",
+              "gameVersionPadded": "0000000001.0000000021.0000000001",
+              "gameVersion": "1.21.1",
+              "gameVersionReleaseDate": "2024-08-08T15:17:53.787Z",
+              "gameVersionTypeId": 77784
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "Server",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 305896793,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 1614226841
+            },
+            {
+              "name": "com",
+              "fingerprint": 212303541
+            },
+            {
+              "name": "net",
+              "fingerprint": 3696725681
+            },
+            {
+              "name": "pack.mcmeta",
+              "fingerprint": 2533835174
+            },
+            {
+              "name": "utility_nexus_fixes.mixins.json",
+              "fingerprint": 476529224
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3830346460
+            },
+            {
+              "name": "templates",
+              "fingerprint": 2484362607
+            }
+          ]
+        },
+        {
+          "id": 10486008,
+          "gameId": 432,
+          "modId": 1678000,
+          "isAvailable": true,
+          "displayName": "Mystical Realms Modpack Fixes (2.0.6)",
+          "fileName": "mystical_realms_modpack_fixes-1.21.1-neoforge-21.1.259-2.0.6.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "b13e51c107581be5eecb00ad488a209fb43171ed",
+              "algo": 1
+            },
+            {
+              "value": "22b6f8fec635a153ac24711ad97e7bc3",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-12-20T23:58:11.047Z",
+          "fileLength": 42938,
+          "downloadCount": 17,
+          "fileSizeOnDisk": 79351,
+          "downloadUrl": "https://edge.forgecdn.net/files/10486/8/mystical_realms_modpack_fixes-1.21.1-neoforge-21.1.259-2.0.6.jar",
+          "gameVersions": [
+            "Client",
+            "1.21.1",
+            "NeoForge",
+            "Server"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "1.21.1",
+              "gameVersionPadded": "0000000001.0000000021.0000000001",
+              "gameVersion": "1.21.1",
+              "gameVersionReleaseDate": "2024-08-08T15:17:53.787Z",
+              "gameVersionTypeId": 77784
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "Server",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            }
+          ],
+          "dependencies": [
+            {
+              "modId": 1610184,
+              "relationType": 2
+            },
+            {
+              "modId": 455508,
+              "relationType": 2
+            },
+            {
+              "modId": 1627514,
+              "relationType": 2
+            },
+            {
+              "modId": 394468,
+              "relationType": 2
+            }
+          ],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 2652547128,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 1102683017
+            },
+            {
+              "name": "com",
+              "fingerprint": 2835121411
+            },
+            {
+              "name": "mystical_realms_modpack_fixes.mixins.json",
+              "fingerprint": 2836669669
+            },
+            {
+              "name": "pack.mcmeta",
+              "fingerprint": 754197952
+            },
+            {
+              "name": "assets",
+              "fingerprint": 2465355207
+            },
+            {
+              "name": "templates",
+              "fingerprint": 1501493711
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 10486008,
+          "filename": "mystical_realms_modpack_fixes-1.21.1-neoforge-21.1.259-2.0.6.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 8793320,
+          "filename": "utility_nexus_fixes-1.21.1-neoforge-21.1.249-0.0.0-beta.3.jar",
+          "releaseType": 2,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-09-02T09:28:45.463Z",
+      "dateModified": "2026-12-21T00:14:43.417Z",
+      "dateReleased": "2026-12-20T23:58:11.047Z",
+      "allowModDistribution": true,
+      "gamePopularityRank": 53637,
+      "isAvailable": true,
+      "hasCommentsEnabled": true,
+      "licenseType": "MIT License",
+      "thumbsUpCount": 0,
+      "serverAffiliation": {
+        "isEnabled": true,
+        "isDefaultBanner": false,
+        "hasDiscount": true,
+        "affiliationService": 1,
+        "customImageUrl": "https://media.forgecdn.net/banner/console-affiliation-banners/banner_a65f82a4-ae42-4e38-a048-54830fa902a9.png",
+        "affiliationLink": "https://url-shortener.curseforge.com/vf2Pm"
+      },
+      "socialLinks": [
+        {
+          "type": 3,
+          "url": "https://codex.skdragons.com/"
+        },
+        {
+          "type": 13,
+          "url": "https://github.com/codex-skd"
+        },
+        {
+          "type": 2,
+          "url": "https://discord.skdragons.com/"
+        }
+      ],
+      "featuredProjectTag": 0
+    },
+    {
+      "screenshots": [],
+      "id": 1675847,
+      "gameId": 432,
+      "name": "Entity Optimization",
+      "slug": "entity-optimization",
+      "links": {
+        "websiteUrl": "https://www.curseforge.com/minecraft/mc-mods/entity-optimization",
+        "wikiUrl": null,
+        "issuesUrl": null,
+        "sourceUrl": null
+      },
+      "summary": "Boost FPS by hiding unseen entities and block entities. EntityOptimization uses asynchronous visibility tracing to reduce unnecessary rendering in real time. Fully client-side, configurable, and compatible with Sodium, Iris, and other performance mods.",
+      "status": 4,
+      "downloadCount": 13305,
+      "favoriteCount": 14,
+      "isFeatured": false,
+      "primaryCategoryId": 425,
+      "categories": [
+        {
+          "id": 425,
+          "gameId": 432,
+          "name": "Miscellaneous",
+          "slug": "mc-miscellaneous",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/mc-miscellaneous",
+          "iconUrl": "https://media.forgecdn.net/avatars/6/40/635351497693711265.png",
+          "dateModified": "2014-06-15T04:27:14.543Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        },
+        {
+          "id": 5191,
+          "gameId": 432,
+          "name": "Utility & QoL",
+          "slug": "utility-qol",
+          "url": "https://www.curseforge.com/minecraft/mc-mods/utility-qol",
+          "iconUrl": "https://media.forgecdn.net/avatars/456/558/637727379086405233.png",
+          "dateModified": "2021-11-17T11:45:09.143Z",
+          "isClass": false,
+          "classId": 6,
+          "parentCategoryId": 6
+        }
+      ],
+      "classId": 6,
+      "authors": [
+        {
+          "id": 143119171,
+          "name": "Ngotra",
+          "url": "https://www.curseforge.com/members/ngotra",
+          "avatarUrl": "https://media.forgecdn.net/avatars/2173/555/639293893643398680.png",
+          "userTierInfo": {
+            "tierLevel": 0,
+            "downloadsThreshold": 0
+          }
+        }
+      ],
+      "logo": {
+        "id": 2018203,
+        "modId": 1675847,
+        "title": "639237446749058878.png",
+        "description": "",
+        "thumbnailUrl": "https://media.forgecdn.net/avatars/thumbnails/2018/203/256/256/639237446749058878.png",
+        "url": "https://media.forgecdn.net/avatars/2018/203/639237446749058878.png"
+      },
+      "mainFileId": 8775148,
+      "latestFiles": [
+        {
+          "id": 8775131,
+          "gameId": 432,
+          "modId": 1675847,
+          "isAvailable": true,
+          "displayName": "EntityOptimization-neoforge-1.0.0-mc1.21.10.jar",
+          "fileName": "EntityOptimization-neoforge-1.0.0-mc1.21.10.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "dcd3d8aecf2fa2ba46e14574d85b5379817bb3d2",
+              "algo": 1
+            },
+            {
+              "value": "ea6849b312973dfb464525720bf8ab74",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-08-31T04:06:23.64Z",
+          "fileLength": 1527207,
+          "downloadCount": 1,
+          "fileSizeOnDisk": 2058554,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Client",
+            "NeoForge",
+            "1.21.10"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "1.21.10",
+              "gameVersionPadded": "0000000001.0000000021.0000000010",
+              "gameVersion": "1.21.10",
+              "gameVersionReleaseDate": "2025-10-07T14:57:47Z",
+              "gameVersionTypeId": 77784
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 3813520824,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 2027967445
+            },
+            {
+              "name": "LICENSE",
+              "fingerprint": 1929528592
+            },
+            {
+              "name": "LICENSE-EntityOptimization",
+              "fingerprint": 4280958691
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3505227752
+            },
+            {
+              "name": "com",
+              "fingerprint": 1200952869
+            },
+            {
+              "name": "dev",
+              "fingerprint": 4022117692
+            },
+            {
+              "name": "entityoptimization.mixins.json",
+              "fingerprint": 3312654088
+            },
+            {
+              "name": "icon.png",
+              "fingerprint": 2931545211
+            },
+            {
+              "name": "pack.mcmeta",
+              "fingerprint": 1014792229
+            }
+          ]
+        },
+        {
+          "id": 8775146,
+          "gameId": 432,
+          "modId": 1675847,
+          "isAvailable": true,
+          "displayName": "EntityOptimization-fabric-1.0.0-mc26.2.jar",
+          "fileName": "EntityOptimization-fabric-1.0.0-mc26.2.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "d7a43e22ad01ee0e6d3e11ffd622cb617ecb4d9f",
+              "algo": 1
+            },
+            {
+              "value": "afe0d83d4052ea5400c8019273b0cab4",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-08-31T04:09:18.057Z",
+          "fileLength": 1514875,
+          "downloadCount": 1,
+          "fileSizeOnDisk": 2006548,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Client",
+            "Fabric",
+            "26.2"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "Fabric",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-09-01T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "26.2",
+              "gameVersionPadded": "0000000026.0000000002",
+              "gameVersion": "26.2",
+              "gameVersionReleaseDate": "2026-06-16T15:39:22.26Z",
+              "gameVersionTypeId": 86297
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 4249613942,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 2736895213
+            },
+            {
+              "name": "LICENSE-EntityOptimization",
+              "fingerprint": 4280958691
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3505227752
+            },
+            {
+              "name": "dev",
+              "fingerprint": 1234106796
+            },
+            {
+              "name": "entityoptimization.mixins.json",
+              "fingerprint": 3312654088
+            },
+            {
+              "name": "fabric.mod.json",
+              "fingerprint": 3584353609
+            },
+            {
+              "name": "icon.png",
+              "fingerprint": 2931545211
+            },
+            {
+              "name": "pack.mcmeta",
+              "fingerprint": 3486347274
+            },
+            {
+              "name": "LICENSE",
+              "fingerprint": 1929528592
+            },
+            {
+              "name": "com",
+              "fingerprint": 4263860780
+            }
+          ]
+        },
+        {
+          "id": 8775148,
+          "gameId": 432,
+          "modId": 1675847,
+          "isAvailable": true,
+          "displayName": "EntityOptimization-neoforge-1.0.0-mc26.2.jar",
+          "fileName": "EntityOptimization-neoforge-1.0.0-mc26.2.jar",
+          "releaseType": 1,
+          "fileStatus": 4,
+          "hashes": [
+            {
+              "value": "d8678f66ae38a588ef22e4e11f1241b1ad0470b0",
+              "algo": 1
+            },
+            {
+              "value": "b90a709c2eb6c720ed0a6d219d7b03c1",
+              "algo": 2
+            }
+          ],
+          "fileDate": "2026-08-31T04:10:12.623Z",
+          "fileLength": 1503027,
+          "downloadCount": 2537,
+          "fileSizeOnDisk": 1995902,
+          "downloadUrl": null,
+          "gameVersions": [
+            "Client",
+            "Forge",
+            "NeoForge",
+            "26.2"
+          ],
+          "sortableGameVersions": [
+            {
+              "gameVersionName": "Client",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-12-08T00:00:00Z",
+              "gameVersionTypeId": 75208
+            },
+            {
+              "gameVersionName": "Forge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2022-10-01T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "NeoForge",
+              "gameVersionPadded": "0",
+              "gameVersion": "",
+              "gameVersionReleaseDate": "2023-07-25T00:00:00Z",
+              "gameVersionTypeId": 68441
+            },
+            {
+              "gameVersionName": "26.2",
+              "gameVersionPadded": "0000000026.0000000002",
+              "gameVersion": "26.2",
+              "gameVersionReleaseDate": "2026-06-16T15:39:22.26Z",
+              "gameVersionTypeId": 86297
+            }
+          ],
+          "dependencies": [],
+          "alternateFileId": 0,
+          "isServerPack": false,
+          "fileFingerprint": 265673509,
+          "modules": [
+            {
+              "name": "META-INF",
+              "fingerprint": 30962712
+            },
+            {
+              "name": "LICENSE",
+              "fingerprint": 1929528592
+            },
+            {
+              "name": "LICENSE-EntityOptimization",
+              "fingerprint": 4280958691
+            },
+            {
+              "name": "assets",
+              "fingerprint": 3505227752
+            },
+            {
+              "name": "com",
+              "fingerprint": 4263860780
+            },
+            {
+              "name": "dev",
+              "fingerprint": 510251526
+            },
+            {
+              "name": "entityoptimization.mixins.json",
+              "fingerprint": 3312654088
+            },
+            {
+              "name": "icon.png",
+              "fingerprint": 2931545211
+            },
+            {
+              "name": "pack.mcmeta",
+              "fingerprint": 3486347274
+            }
+          ]
+        }
+      ],
+      "latestFilesIndexes": [
+        {
+          "gameVersion": "26.2",
+          "fileId": 8775148,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 86297,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "26.2",
+          "fileId": 8775148,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 86297,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.2",
+          "fileId": 8775146,
+          "filename": "EntityOptimization-fabric-1.0.0-mc26.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 86297,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.1",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "26.1",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.1.1",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "26.1.1",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.1.2",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "26.1.2",
+          "fileId": 8775141,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "26.1",
+          "fileId": 8775138,
+          "filename": "EntityOptimization-fabric-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.1.1",
+          "fileId": 8775138,
+          "filename": "EntityOptimization-fabric-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "26.1.2",
+          "fileId": 8775138,
+          "filename": "EntityOptimization-fabric-1.0.0-mc26.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 83806,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.11",
+          "fileId": 8775136,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.11.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.11",
+          "fileId": 8775136,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.11.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.11",
+          "fileId": 8775133,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.11.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.10",
+          "fileId": 8775131,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.10.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.10",
+          "fileId": 8775128,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.10.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.10",
+          "fileId": 8775124,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.10.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.8",
+          "fileId": 8775123,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.8.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.8",
+          "fileId": 8775121,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.8.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.8",
+          "fileId": 8775117,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.8.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.5",
+          "fileId": 8775115,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.5.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.5",
+          "fileId": 8775113,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.5.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.5",
+          "fileId": 8775109,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.5.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.4",
+          "fileId": 8775107,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.4",
+          "fileId": 8775106,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.4",
+          "fileId": 8775104,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.3",
+          "fileId": 8775102,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.3.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.3",
+          "fileId": 8775100,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.3.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.3",
+          "fileId": 8775098,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.3.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 8775095,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 8775091,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.21.1",
+          "fileId": 8775083,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.21.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 77784,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.20.6",
+          "fileId": 8775078,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.20.6.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.20.6",
+          "fileId": 8775073,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.20.6.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.20.6",
+          "fileId": 8775068,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.20.6.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.20.4",
+          "fileId": 8775066,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.20.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.20.4",
+          "fileId": 8775062,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.20.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.20.4",
+          "fileId": 8775061,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.20.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.20.2",
+          "fileId": 8775059,
+          "filename": "EntityOptimization-neoforge-1.0.0-mc1.20.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.20.2",
+          "fileId": 8775056,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.20.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.20.2",
+          "fileId": 8775054,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.20.2.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.20.1",
+          "fileId": 8775049,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.20.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.20.1",
+          "fileId": 8775049,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.20.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.20.1",
+          "fileId": 8775044,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.20.1.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 75125,
+          "modLoader": 4
+        },
+        {
+          "gameVersion": "1.19.4",
+          "fileId": 8775041,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.19.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 73407,
+          "modLoader": 1
+        },
+        {
+          "gameVersion": "1.19.4",
+          "fileId": 8775041,
+          "filename": "EntityOptimization-forge-1.0.0-mc1.19.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 73407,
+          "modLoader": 6
+        },
+        {
+          "gameVersion": "1.19.4",
+          "fileId": 8775038,
+          "filename": "EntityOptimization-fabric-1.0.0-mc1.19.4.jar",
+          "releaseType": 1,
+          "gameVersionTypeId": 73407,
+          "modLoader": 4
+        }
+      ],
+      "latestEarlyAccessFilesIndexes": [],
+      "dateCreated": "2026-08-31T09:52:41.867Z",
+      "dateModified": "2026-10-08T05:20:26.25Z",
+      "dateReleased": "2026-08-31T04:10:12.623Z",
+      "allowModDistribution": false,
+      "gamePopularityRank": 18023,
+      "isAvailable": true,
+      "hasCommentsEnabled": false,
+      "licenseType": "MIT License",
+      "thumbsUpCount": 0,
+      "socialLinks": [
+        {
+          "type": 2,
+          "url": "https://discord.gg/zruQjmNNGM"
+        },
+        {
+          "type": 10,
+          "url": "https://www.youtube.com/@loopix-dev"
+        },
+        {
+          "type": 13,
+          "url": "https://github.com/loopix-dev"
+        }
+      ],
+      "featuredProjectTag": 0
+    }
+  ],
+  "pagination": {
+    "index": 0,
+    "pageSize": 5,
+    "resultCount": 5,
+    "totalCount": 88
+  }
+}
