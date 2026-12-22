@@ -28,13 +28,15 @@ function registerCurseforgeIcon(): void {
   gameapUI?.registerIcons?.({
     [CURSEFORGE_ICON]: {
       __svgIcon: true,
-      // Padded viewBox (-40 -40): GIcon fixes height and scales width by
-      // aspect, so the tight 395x251 artwork rendered much wider than the
-      // square 24x24 icons beside it. The padding makes the glyph sit at
-      // the same optical size as the rest of the menu/tab.
-      viewBox: "-40 -40 475 331",
+      // GIcon fixes the SVG height (1.25em ≈ 17.5px) and scales width by
+      // aspect, while the neighbouring Font Awesome <i> glyphs are only
+      // ~14PX tall. A tight viewBox therefore renders the mark at full
+      // 17.5px height. This padded viewBox (-31.5 -31.5 458 314) makes the
+      // glyph itself ~22.0x14.0px — same optical height as the <i> icons,
+      // width keeps the artwork's own 395:251 ratio.
+      viewBox: "-31.5 -31.5 458 314",
       paths: [CURSEFORGE_ICON_PATH],
-      aspect: 475 / 331,
+      aspect: 458 / 314,
     },
   });
 }
@@ -42,7 +44,7 @@ function registerCurseforgeIcon(): void {
 export const curseForgePlugin: PluginDefinition = {
   id: "curseforge",
   name: "CurseForge",
-  version: "0.5.11",
+  version: "0.5.12",
   apiVersion: "1.0",
   description: "Browse, install, update and manage game mods from CurseForge (Minecraft, Hytale)",
   author: "neyzerth",
