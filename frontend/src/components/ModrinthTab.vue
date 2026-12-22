@@ -34,6 +34,16 @@
             </n-card>
 
             <template v-else-if="state && state.loader">
+                <n-card v-if="!state.api_key_configured" size="small" class="mb-3" style="border-color: var(--n-warning-color)">
+                    <div class="py-2 text-center">
+                        <div class="font-medium text-stone-700 dark:text-stone-200">
+                            <GIcon name="exclamation-triangle" /> {{ trans('setup_title') }}
+                        </div>
+                        <div class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                            {{ trans('setup_text') }}
+                        </div>
+                    </div>
+                </n-card>
                 <HeaderStrip
                     :loader="state.loader"
                     :mc-version="effectiveVersion"

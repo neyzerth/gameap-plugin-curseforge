@@ -2,6 +2,27 @@ export default {
   tab_label: "Modrinth",
   "abilities.manage": "Управление модами и плагинами Minecraft (Modrinth)",
 
+  settings_title: "CurseForge — ключ API",
+  settings_intro:
+    "Для каталога CurseForge нужен личный ключ API (бесплатно на console.curseforge.com). Он хранится в зашифрованном виде в секретах плагина панели — никогда в репозитории или в .wasm.",
+  settings_placeholder: "Вставьте ключ API CurseForge",
+  settings_hint: "Минимум 16 символов, без пробелов. Получить ключ:",
+  settings_current: "Сохранённый ключ:",
+  settings_unset: "Ключ API ещё не настроен — маршруты каталога отвечают 503, пока вы не сохраните его.",
+  settings_no_grant:
+    "У этого плагина нет разрешения «secrets». Выдайте его в Admin → Plugins → этот плагин → permissions, иначе ключ нельзя сохранить.",
+  settings_save: "Сохранить",
+  settings_verify: "Проверить",
+  settings_delete: "Удалить",
+  settings_verify_ok: "Ключ работает — CurseForge его принял.",
+  settings_verify_invalid_key: "CurseForge отклонил ключ (401/403). Скопируйте новый из консоли.",
+  settings_verify_upstream_error: "CurseForge ответил неожиданным статусом; попробуйте позже.",
+  settings_verify_unreachable: "Не удалось достучаться до api.curseforge.com с панели.",
+  setup_title: "Отсутствует ключ API CurseForge",
+  setup_text:
+    "Администратор должен настроить ключ API CurseForge (Admin → CurseForge), прежде чем каталог можно будет использовать.",
+  go_to_settings: "Открыть настройки",
+
   not_minecraft: "Вкладка доступна только для серверов Minecraft.",
   vanilla_title: "Загрузчик модов не настроен",
   vanilla_text:

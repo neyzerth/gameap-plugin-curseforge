@@ -2,6 +2,27 @@ export default {
   tab_label: "Modrinth",
   "abilities.manage": "Manage Minecraft mods and plugins (Modrinth)",
 
+  settings_title: "CurseForge — API key",
+  settings_intro:
+    "The CurseForge catalogue needs a personal API key (free at console.curseforge.com). It is stored encrypted in the panel's plugin secrets — never in the repository or the .wasm.",
+  settings_placeholder: "Paste your CurseForge API key",
+  settings_hint: "16+ characters, no spaces. Get one at",
+  settings_current: "Stored key:",
+  settings_unset: "No API key configured yet — catalogue routes answer 503 until you save one.",
+  settings_no_grant:
+    "This plugin does not hold the \"secrets\" permission. Grant it in Admin → Plugins → this plugin → permissions, or the key cannot be stored.",
+  settings_save: "Save",
+  settings_verify: "Verify",
+  settings_delete: "Remove",
+  settings_verify_ok: "The key works — CurseForge accepted it.",
+  settings_verify_invalid_key: "CurseForge rejected the key (401/403). Copy a fresh one from the console.",
+  settings_verify_upstream_error: "CurseForge answered with an unexpected status; try again shortly.",
+  settings_verify_unreachable: "Could not reach api.curseforge.com from the panel.",
+  setup_title: "CurseForge API key missing",
+  setup_text:
+    "An admin must configure the CurseForge API key (Admin → CurseForge) before the catalogue can be used.",
+  go_to_settings: "Open settings",
+
   not_minecraft: "This tab is available only for Minecraft servers.",
   vanilla_title: "No mod loader configured",
   vanilla_text:

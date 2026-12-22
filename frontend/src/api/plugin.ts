@@ -11,6 +11,8 @@ import type {
   ModrinthProject,
   InstalledResponse,
   PreviewResponse,
+  SettingsResponse,
+  VerifyResponse,
 } from "../types";
 
 function base(pluginId: string): string {
@@ -133,6 +135,28 @@ export function iconProxyUrl(pluginId: string, serverId: number, url: string | u
     return "";
   }
   return `${base(pluginId)}/servers/${serverId}/modrinth/icon?url=${encodeURIComponent(url)}`;
+}
+
+// ---- plugin-wide settings (admin-only) ----
+
+export async function getSettings(pluginId: string): Promise<SettingsResponse> {
+  const res = await axios.get(`${base(pluginId)}/settings`);
+  return res.data as SettingsResponse;
+}
+
+export async function saveApiKey(pluginId: string, apiKey: string): Promise<SettingsResponse> {
+  const res = await axios.put(`${base(pluginId)}/settings`, { api_key: apiKey });
+  return res.data as SettingsResponse;
+}
+
+export async function deleteApiKey(pluginId: string): Promise<SettingsResponse> {
+  const res = await axios.delete(`${base(pluginId)}/settings`);
+  return res.data as SettingsResponse;
+}
+
+export async function verifyApiKey(pluginId: string): Promise<VerifyResponse> {
+  const res = await axios.post(`${base(pluginId)}/settings/verify`);
+  return res.data as VerifyResponse;
 }
 
 // Extract a human message from an axios error, falling back to `fallback`.

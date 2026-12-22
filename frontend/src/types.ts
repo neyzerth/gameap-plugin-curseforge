@@ -31,8 +31,20 @@ export interface StateResponse {
   game: { code: string; engine: string };
   plugin_version: string;
   installed_count: number;
+  api_key_configured?: boolean;
   loader: LoaderInfo | null;
   folder_exists?: boolean;
+}
+
+export interface SettingsResponse {
+  api_key_set: boolean;
+  api_key_hint: string;
+  secrets_grant: boolean;
+}
+
+export interface VerifyResponse {
+  ok: boolean;
+  status: "ok" | "invalid_key" | "upstream_error" | "unreachable";
 }
 
 export interface ModrinthHit {

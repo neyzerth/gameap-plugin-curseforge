@@ -1,6 +1,7 @@
 import type { PluginDefinition } from "@gameap/plugin-sdk";
 
 import ModrinthTab from "./components/ModrinthTab.vue";
+import SettingsPage from "./components/SettingsPage.vue";
 import { translations } from "./translations";
 
 export const curseForgePlugin: PluginDefinition = {
@@ -12,6 +13,26 @@ export const curseForgePlugin: PluginDefinition = {
   author: "neyzerth",
 
   translations,
+
+  routes: [
+    {
+      path: "/settings",
+      name: "settings",
+      component: SettingsPage,
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+  ],
+
+  menuItems: [
+    {
+      section: "admin",
+      icon: "key",
+      text: "@:settings_title",
+      route: { name: "curseforge-settings" },
+      order: 200,
+      adminOnly: true,
+    },
+  ],
 
   slots: {
     "server-tabs": [
