@@ -68,7 +68,7 @@
                     <img
                         :src="consoleScreenshot"
                         :alt="trans('tutorial_image_alt')"
-                        class="mt-3 w-full max-w-xl rounded border border-stone-200 dark:border-stone-700"
+                        class="mt-3 w-full max-w-md rounded border border-stone-200 dark:border-stone-700"
                         loading="lazy"
                     />
                 </div>

@@ -24,11 +24,11 @@ export default {
   go_to_settings: "Open settings",
   tutorial_title: "How to get your API key",
   tutorial_step1:
-    "1. Sign in (or create a free account) at console.curseforge.com and accept the API Terms of Service if prompted.",
+    "1. Create an account or sign in at console.curseforge.com.",
   tutorial_step2:
-    "2. In the left sidebar open API keys, then Create API Key — name it anything (e.g. “gameap”).",
+    "2. Go to the API keys section.",
   tutorial_step3:
-    "3. Click the copy icon next to the new key (or the eye to reveal it) and paste the full value here. The key looks like $2a$10$…",
+    "3. Copy your API key (the copy icon next to it) and paste the full value here. The key looks like $2a$10$…",
   tutorial_step4:
     "4. Press Save, then Verify. The token from legacy.curseforge.com/account/api-tokens is a different credential (for uploading to your own projects) and will not work here.",
   tutorial_image_alt: "CurseForge for Studios console: API keys page with the copy button highlighted",
