@@ -28,7 +28,7 @@ describe("ABI surface", () => {
   it("declares admin-only authenticated routes, except the public icon proxy", async () => {
     const p = await loadPlugin();
     const routes = p.getHttpRoutes().routes;
-    expect(routes.length).toBe(18);
+    expect(routes.length).toBe(19);
     const iconPath = "/servers/{id}/catalog/icon";
     for (const r of routes) {
       if (r.path === iconPath) {

@@ -29,12 +29,14 @@ import {
   handleDeleteSettings,
   handleVerifySettings,
 } from "./handlers/settings";
+import { handlePluginIcon } from "./handlers/pluginicon";
 
 export const enum RouteId {
   State,
   Search,
   Projects,
   Icon,
+  PluginIcon,
   Versions,
   TagGameVersions,
   TagLoaders,
@@ -85,6 +87,7 @@ const ROUTES: RouteDef[] = [
   new RouteDef(RouteId.Search, "GET", "/servers/{id}/catalog/search", "Search the CurseForge catalogue"),
   new RouteDef(RouteId.Projects, "GET", "/servers/{id}/catalog/projects", "Bulk project lookup by ids"),
   new RouteDef(RouteId.Icon, "GET", "/servers/{id}/catalog/icon", "Proxy and cache a ForgeCDN icon image", false, false),
+  new RouteDef(RouteId.PluginIcon, "GET", "/plugin-icon", "CurseForge plugin icon (SVG)"),
   new RouteDef(RouteId.TagGameVersions, "GET", "/servers/{id}/catalog/tags/game-versions", "Minecraft versions"),
   new RouteDef(RouteId.TagLoaders, "GET", "/servers/{id}/catalog/tags/loaders", "Game loaders"),
   new RouteDef(RouteId.TagCategories, "GET", "/servers/{id}/catalog/tags/categories", "CurseForge categories"),
@@ -178,6 +181,8 @@ function invoke(id: i32, req: HTTPRequest, params: Map<string, string>): HTTPRes
       return handleProjects(req, params);
     case RouteId.Icon:
       return handleIcon(req, params);
+    case RouteId.PluginIcon:
+      return handlePluginIcon(req, params);
     case RouteId.Versions:
       return handleVersions(req, params);
     case RouteId.TagGameVersions:
