@@ -179,6 +179,30 @@ describe("catalog search (CurseForge)", () => {
     expect(res.json.code).toBe("INVALID_INPUT");
   });
 
+  it("hytale: version.txt version never filters the catalogue (regression)", async () => {
+    // Regression: Hytale's version.txt ("0.8.3") is not a CurseForge
+    // gameVersion (files say "Early Access"), so sending it as
+    // game_version emptied the catalogue. The backend must drop it.
+    const mock = hyMock();
+    let seenUrl = "";
+    mock.fetchHandler = (req) => {
+      seenUrl = decodeURIComponent(req.url);
+      return { statusCode: 200, body: jsonBytes(searchFixture(testModRecord)) };
+    };
+    const p = await loadPlugin(mock);
+    const res = p.http({
+      path: "/servers/10/catalog/search",
+      pathParams: { id: "10" },
+      query: { loader: "hytale", game_version: "0.8.3" },
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.total_hits).toBe(1);
+    expect(seenUrl).toContain("gameId=70216");
+    expect(seenUrl).toContain("classId=9137");
+    expect(seenUrl).not.toContain("gameVersion=0.8.3");
+    expect(seenUrl).not.toContain("modLoaderType=");
+  });
+
   it("answers 503 SETUP_REQUIRED without an API key and never fetches", async () => {
     const mock = new HostMock()
       .addServer(5, { gameId: "minecraft", dsId: 2, dir: "servers/mc" })

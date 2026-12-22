@@ -15,7 +15,7 @@
 // keep returning null on error.
 
 import { JVal } from "../json/parser";
-import { GameSpec } from "../catalog/games";
+import { GameSpec, catalogueFiltersByVersion } from "../catalog/games";
 import { CfFile } from "../curseforge/types";
 import { CfLoaderSpec, resolveCfLoaderForGame, fileMatchesLoaderFile } from "../curseforge/loaders";
 import { cfGet, getFile, listFiles, mapUpstream, downloadUrlEndpoint, TTL_FILES } from "../curseforge/client";
@@ -73,7 +73,11 @@ export function parseModRequest(game: GameSpec | null, body: JVal): ModRequest |
     ErrBox.set(400, "INVALID_INPUT", "invalid project_id");
     return null;
   }
-  const gameVersion = body.getStr("game_version", "");
+  // Games whose version string is not a CurseForge gameVersion (Hytale's
+  // version.txt, e.g. "0.8.3" vs the "Early Access" label) must not filter:
+  // the value is dropped here so every handler below treats it as unset.
+  const rawVersion = body.getStr("game_version", "");
+  const gameVersion = catalogueFiltersByVersion(game) ? rawVersion : "";
   const versionId = body.getStr("version_id", "");
   return new ModRequest(spec, gameVersion, projectId, versionId);
 }

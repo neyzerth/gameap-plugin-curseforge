@@ -31,6 +31,7 @@ import { parseCategoriesBytes } from "../curseforge/parse";
 import { hasApiKey } from "../settings";
 import { isValidProjectRef } from "../core/paths";
 import { stripHtmlToText } from "../core/htmltext";
+import { catalogueFiltersByVersion } from "../catalog/games";
 
 const CATALOGUE_TTL: i64 = 1800;
 const ICON_TTL: i64 = 86400;
@@ -347,7 +348,10 @@ export function handleSearch(req: HTTPRequest, params: Map<string, string>): HTT
     return null;
   }
   const q = queryFirst(req, "q");
-  const gameVersion = queryFirst(req, "game_version");
+  // Only games whose version string matches CurseForge labels filter by it
+  // (Minecraft); Hytale's version.txt never does — see catalog/games.ts.
+  const rawGameVersion = queryFirst(req, "game_version");
+  const gameVersion = catalogueFiltersByVersion(game) ? rawGameVersion : "";
   const offset = clampInt(queryFirst(req, "offset"), 0, 0, 10000);
   const limit = clampInt(queryFirst(req, "limit"), 20, 1, 50);
   const sort = queryFirst(req, "index");
@@ -432,7 +436,8 @@ export function handleVersions(req: HTTPRequest, params: Map<string, string>): H
   if (spec === null) {
     return null;
   }
-  const gameVersion = queryFirst(req, "game_version");
+  const rawGameVersion = queryFirst(req, "game_version");
+  const gameVersion = catalogueFiltersByVersion(game) ? rawGameVersion : "";
 
   const list = listFiles(project, gameVersion, spec.modLoaderType, 0, 50);
   if (list === null) {

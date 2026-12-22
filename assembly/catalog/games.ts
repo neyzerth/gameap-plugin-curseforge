@@ -12,6 +12,14 @@ export const enum VersionMode {
   VersionFile = 1, // version is read from a file in the server dir (Hytale)
 }
 
+// Whether the server's version string can filter the CurseForge catalogue.
+// Minecraft's `version` var matches CurseForge gameVersions verbatim
+// ("1.21.1"), so it filters. Hytale's version.txt ("0.8.3") does not: files
+// there are labelled "Early Access", so filtering by it empties the catalogue.
+export function catalogueFiltersByVersion(game: GameSpec | null): bool {
+  return game !== null && game.loaderAware;
+}
+
 export class GameSpec {
   code: string; // panel game code: "minecraft" | "hytale"
   cfGameId: i32; // CurseForge game id (432 Minecraft, 70216 Hytale)
