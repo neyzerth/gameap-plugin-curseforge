@@ -34,3 +34,4 @@ Notas:
   quedaría abierto como tarea T0.6.
 - Cuando exista una release de `gameap-proto` con `secrets` commiteado, este fork dejará de necesitar
   el resync local (sólo el `npm ci` del paquete).
+noop ci trigger
