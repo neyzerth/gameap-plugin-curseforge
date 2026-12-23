@@ -9,7 +9,7 @@
                     @update:value="onSearchInput"
                 >
                     <template #prefix>
-                        <GIcon name="search" size="sm" class="text-stone-400" />
+                        <GIcon name="search" size="sm" style="color: var(--gameap-text-faint)" />
                     </template>
                 </n-input>
             </div>
@@ -72,7 +72,7 @@ const GButton = resolveComponent("GButton");
 const GIcon = resolveComponent("GIcon");
 
 const ICON_STYLE =
-    "width:40px;height:40px;min-width:40px;object-fit:cover;border-radius:6px;background:rgba(120,120,120,0.12)";
+    "width:40px;height:40px;min-width:40px;object-fit:cover;border-radius:6px;background:var(--gameap-surface-hover)";
 
 const LIMIT = 20;
 const query = ref("");
@@ -143,12 +143,13 @@ function sortableHeader(labelKey: string, index: string) {
         h(
             "span",
             {
-                class: "inline-flex items-center gap-1 cursor-pointer select-none hover:text-blue-500",
+                class: "inline-flex items-center gap-1 cursor-pointer select-none",
+                style: sortIndex.value === index ? "color: var(--gameap-info-soft-text)" : undefined,
                 onClick: () => setSort(index),
             },
             [
                 trans(labelKey),
-                sortIndex.value === index ? h("span", { class: "text-blue-500 text-xs" }, "▾") : null,
+                sortIndex.value === index ? h("span", { class: "text-xs", style: "color: var(--gameap-info-soft-text)" }, "▾") : null,
             ]
         );
 }
@@ -183,7 +184,8 @@ const columns = computed(() => [
                     "a",
                     {
                         href: "#",
-                        class: "font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer",
+                        class: "font-medium hover:underline cursor-pointer",
+                        style: "color: var(--gameap-info-soft-text)",
                         onClick: (e: Event) => {
                             e.preventDefault();
                             emit("open-details", row);
@@ -194,13 +196,12 @@ const columns = computed(() => [
                 h(
                     "div",
                     {
-                        class: "text-xs text-stone-500 dark:text-stone-400",
-                        // line-clamp-2 is purged from the panel CSS; clamp inline instead.
-                        style: "display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden",
+                        class: "text-xs",
+                        style: "color: var(--gameap-text-muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden",
                     },
                     row.description
                 ),
-                h("div", { class: "text-xs text-stone-400 mt-0.5" }, trans("by_author", { author: row.author || "—" })),
+                h("div", { class: "text-xs mt-0.5", style: "color: var(--gameap-text-faint)" }, trans("by_author", { author: row.author || "—" })),
             ]);
         },
     },
@@ -209,8 +210,8 @@ const columns = computed(() => [
         key: "downloads",
         width: 110,
         render(row: CatalogHit) {
-            return h("span", { class: "inline-flex items-center gap-1 text-stone-600 dark:text-stone-300" }, [
-                h(GIcon, { name: "download", size: "sm", class: "text-stone-400" }),
+            return h("span", { class: "inline-flex items-center gap-1", style: "color: var(--gameap-text-secondary)" }, [
+                h(GIcon, { name: "download", size: "sm", style: "color: var(--gameap-text-faint)" }),
                 formatNumber(row.downloads),
             ]);
         },
@@ -220,7 +221,7 @@ const columns = computed(() => [
         key: "date_modified",
         width: 130,
         render(row: CatalogHit) {
-            return h("span", { class: "text-stone-500 dark:text-stone-400 text-sm" }, timeAgo(row.date_modified));
+            return h("span", { class: "text-sm", style: "color: var(--gameap-text-muted)" }, timeAgo(row.date_modified));
         },
     },
     {
@@ -231,14 +232,14 @@ const columns = computed(() => [
             if (installedSet.value.has(row.project_id)) {
                 return h(
                     GButton,
-                    { color: "gray", size: "small", disabled: true },
+                    { color: "white", size: "small", disabled: true },
                     () => [h(GIcon, { name: "check", class: "mr-1" }), trans("action_installed")]
                 );
             }
             return h("div", { class: "flex gap-1" }, [
                 h(
                     GButton,
-                    { color: "blue", size: "small", onClick: () => emit("install", row.project_id, undefined) },
+                    { color: "green", size: "small", onClick: () => emit("install", row.project_id, undefined) },
                     () => [h(GIcon, { name: "download", class: "mr-1" }), trans("action_install")]
                 ),
                 h(

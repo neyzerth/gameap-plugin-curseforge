@@ -10,41 +10,36 @@
                     @error="iconFailed = true"
                 />
                 <div v-else :style="ICON_FALLBACK_STYLE">
-                    <GIcon name="puzzle-piece" class="text-4xl text-stone-400" />
+                    <GIcon name="puzzle-piece" class="text-4xl" style="color: var(--gameap-text-faint)" />
                 </div>
 
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h2 class="text-xl font-bold text-stone-800 dark:text-stone-100">{{ displayName }}</h2>
+                        <h2 class="text-xl font-bold" style="color: var(--gameap-text)">{{ displayName }}</h2>
                         <a
                             v-if="websiteUrl"
                             :href="websiteUrl"
                             target="_blank"
                             rel="noopener"
-                            class="text-blue-500 hover:text-blue-600"
+                            class="hover:underline"
+                            style="color: var(--gameap-info-soft-text)"
                         >
                             <GIcon name="external-link" />
                         </a>
-                        <span
-                            v-if="installed"
-                            class="px-2 py-0.5 text-xs font-medium rounded-full bg-lime-100 text-lime-800 dark:bg-lime-900 dark:text-lime-300 whitespace-nowrap"
-                        >
-                            {{ trans('action_installed') }}
-                        </span>
+                        <GStatusBadge v-if="installed" color="green" :text="trans('action_installed')" class="whitespace-nowrap" />
                     </div>
 
-                    <div v-if="summary" class="mt-1 text-stone-600 dark:text-stone-400">
+                    <div v-if="summary" class="mt-1" style="color: var(--gameap-text-secondary)">
                         {{ summary }}
                     </div>
 
                     <div v-if="categories.length" class="flex gap-1 mt-2 flex-wrap">
-                        <span
+                        <GStatusBadge
                             v-for="cat in categories"
                             :key="cat"
-                            class="px-2 py-0.5 text-xs font-medium rounded-full bg-stone-100 text-stone-700 dark:bg-stone-700 dark:text-stone-300"
-                        >
-                            {{ categoryLabel(cat, trans) }}
-                        </span>
+                            color="stone"
+                            :text="categoryLabel(cat, trans)"
+                        />
                     </div>
                 </div>
 
@@ -63,30 +58,31 @@
 
             <div
                 v-if="hasStats"
-                class="flex flex-wrap justify-around gap-y-3 py-4 border-t border-b border-stone-200 dark:border-stone-700 mb-4"
+                class="flex flex-wrap justify-around gap-y-3 py-4 mb-4"
+                style="border-top: 1px solid var(--gameap-border); border-bottom: 1px solid var(--gameap-border)"
             >
                 <div v-if="authorName" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="user" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ authorName }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_author') }}</span>
+                    <GIcon name="user" class="text-xl mb-1" style="color: var(--gameap-text-muted)" />
+                    <span class="text-sm font-medium whitespace-nowrap" style="color: var(--gameap-text)">{{ authorName }}</span>
+                    <span class="text-xs" style="color: var(--gameap-text-muted)">{{ trans('details_author') }}</span>
                 </div>
 
                 <div v-if="typeLabel" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="folder" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ typeLabel }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_type') }}</span>
+                    <GIcon name="folder" class="text-xl mb-1" style="color: var(--gameap-text-muted)" />
+                    <span class="text-sm font-medium whitespace-nowrap" style="color: var(--gameap-text)">{{ typeLabel }}</span>
+                    <span class="text-xs" style="color: var(--gameap-text-muted)">{{ trans('details_type') }}</span>
                 </div>
 
                 <div v-if="project" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="download" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ formatNumber(project.downloads) }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_downloads') }}</span>
+                    <GIcon name="download" class="text-xl mb-1" style="color: var(--gameap-text-muted)" />
+                    <span class="text-sm font-medium whitespace-nowrap" style="color: var(--gameap-text)">{{ formatNumber(project.downloads) }}</span>
+                    <span class="text-xs" style="color: var(--gameap-text-muted)">{{ trans('details_downloads') }}</span>
                 </div>
 
                 <div v-if="updatedDate" class="flex flex-col items-center text-center px-4">
-                    <GIcon name="calendar" class="text-xl text-stone-500 dark:text-stone-400 mb-1" />
-                    <span class="text-sm font-medium whitespace-nowrap">{{ updatedDate }}</span>
-                    <span class="text-xs text-stone-500">{{ trans('details_updated') }}</span>
+                    <GIcon name="calendar" class="text-xl mb-1" style="color: var(--gameap-text-muted)" />
+                    <span class="text-sm font-medium whitespace-nowrap" style="color: var(--gameap-text)">{{ updatedDate }}</span>
+                    <span class="text-xs" style="color: var(--gameap-text-muted)">{{ trans('details_updated') }}</span>
                 </div>
 
                 <a
@@ -94,22 +90,23 @@
                     :href="websiteUrl"
                     target="_blank"
                     rel="noopener"
-                    class="flex flex-col items-center text-center px-4 hover:text-blue-500 transition-colors"
+                    class="flex flex-col items-center text-center px-4 hover:underline"
+                    style="color: var(--gameap-info-soft-text)"
                 >
-                    <GIcon name="external-link" class="text-xl text-blue-500 mb-1" />
-                    <span class="text-sm font-medium text-blue-500">{{ trans('plugin_page') }}</span>
+                    <GIcon name="external-link" class="text-xl mb-1" style="color: var(--gameap-info-soft-text)" />
+                    <span class="text-sm font-medium" style="color: var(--gameap-info-soft-text)">{{ trans('plugin_page') }}</span>
                 </a>
             </div>
 
             <div v-if="bodyText" class="mb-4">
-                <h3 class="font-semibold mb-2 text-sm text-stone-700 dark:text-stone-200">{{ trans('details_description') }}</h3>
-                <div class="text-sm text-stone-600 dark:text-stone-300 whitespace-pre-wrap max-h-[40vh] overflow-y-auto border border-stone-100 dark:border-stone-800 rounded p-3">
+                <h3 class="font-semibold mb-2 text-sm" style="color: var(--gameap-text-secondary)">{{ trans('details_description') }}</h3>
+                <div class="text-sm whitespace-pre-wrap max-h-[40vh] overflow-y-auto rounded p-3" style="color: var(--gameap-text-secondary); border: 1px solid var(--gameap-border)">
                     {{ bodyText }}
                 </div>
             </div>
 
             <div v-if="gallery.length">
-                <h3 class="font-semibold mb-2 text-sm text-stone-700 dark:text-stone-200">{{ trans('details_gallery') }}</h3>
+                <h3 class="font-semibold mb-2 text-sm" style="color: var(--gameap-text-secondary)">{{ trans('details_gallery') }}</h3>
                 <div class="flex gap-2 flex-wrap">
                     <a
                         v-for="(img, i) in gallery"
@@ -163,11 +160,11 @@ const { trans } = usePluginTrans();
 // Inline styles, not Tailwind: the panel purges object-cover / fixed-size utilities,
 // so without explicit dimensions the images stretch. CSP allows inline styles.
 const ICON_STYLE =
-    "width:64px;height:64px;min-width:64px;object-fit:cover;border-radius:8px;background:rgba(120,120,120,0.12)";
+    "width:64px;height:64px;min-width:64px;object-fit:cover;border-radius:8px;background:var(--gameap-surface-hover)";
 const ICON_FALLBACK_STYLE =
-    "width:64px;height:64px;min-width:64px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(120,120,120,0.12)";
+    "width:64px;height:64px;min-width:64px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--gameap-surface-hover)";
 const GALLERY_STYLE =
-    "width:160px;height:90px;object-fit:cover;border-radius:6px;background:rgba(120,120,120,0.12)";
+    "width:160px;height:90px;object-fit:cover;border-radius:6px;background:var(--gameap-surface-hover)";
 
 const KNOWN_TYPES = ["mod", "plugin", "datapack", "shader", "resourcepack", "modpack"];
 

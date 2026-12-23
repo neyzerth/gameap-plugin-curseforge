@@ -9,7 +9,7 @@
             </template>
         </GDataTable>
 
-        <div v-if="unmanaged.length > 0" class="mt-3 text-xs text-stone-400 dark:text-stone-500 flex items-center gap-1">
+        <div v-if="unmanaged.length > 0" class="mt-3 text-xs flex items-center gap-1" style="color: var(--gameap-text-faint)">
             <GIcon name="info" size="sm" />
             <span>{{ trans('unmanaged_note', { count: unmanaged.length }) }}</span>
         </div>
@@ -40,11 +40,16 @@ const emit = defineEmits<{
 const { trans } = usePluginTrans();
 const GButton = resolveComponent("GButton");
 const GIcon = resolveComponent("GIcon");
+const GStatusBadge = resolveComponent("GStatusBadge");
+
+function badge(color: string, text: string) {
+    return h(GStatusBadge, { color, text });
+}
 
 // Inline style, not Tailwind: the panel purges object-cover/w-10/h-10, so without
 // fixed dimensions the table row height stretches the icon. CSP allows inline styles.
 const ICON_STYLE =
-    "width:40px;height:40px;min-width:40px;object-fit:cover;border-radius:6px;background:rgba(120,120,120,0.12)";
+    "width:40px;height:40px;min-width:40px;object-fit:cover;border-radius:6px;background:var(--gameap-surface-hover)";
 
 const loading = ref(false);
 const mods = ref<InstalledMod[]>([]);
@@ -62,22 +67,18 @@ function toast(type: "success" | "error", text: string): void {
 function nameBadges(row: InstalledMod) {
     const badges = [];
     if (row.missing) {
-        badges.push(pill("bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", trans("badge_missing")));
+        badges.push(badge("red", trans("badge_missing")));
     }
     if (!row.enabled && !row.missing) {
-        badges.push(pill("bg-stone-100 text-stone-700 dark:bg-stone-700 dark:text-stone-300", trans("badge_disabled")));
+        badges.push(badge("stone", trans("badge_disabled")));
     }
     if (updates.value.get(row.project_id)?.hasUpdate) {
-        badges.push(pill("bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300", trans("badge_update")));
+        badges.push(badge("orange", trans("badge_update")));
     }
     if (row.installed_as_dependency) {
-        badges.push(pill("bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", trans("badge_dependency")));
+        badges.push(badge("blue", trans("badge_dependency")));
     }
     return badges;
-}
-
-function pill(cls: string, text: string) {
-    return h("span", { class: `px-2 py-0.5 text-xs font-medium rounded-full ${cls}` }, text);
 }
 
 const columns = [
@@ -107,7 +108,8 @@ const columns = [
                     "a",
                     {
                         href: "#",
-                        class: "font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer",
+                        class: "font-medium hover:underline cursor-pointer",
+                        style: "color: var(--gameap-info-soft-text)",
                         onClick: (e: Event) => {
                             e.preventDefault();
                             emit("open-details", row);
@@ -115,7 +117,7 @@ const columns = [
                     },
                     row.name || row.filename
                 ),
-                h("div", { class: "text-xs text-stone-400 font-mono truncate" }, row.filename),
+                h("div", { class: "text-xs font-mono truncate", style: "color: var(--gameap-text-faint)" }, row.filename),
                 nameBadges(row).length ? h("div", { class: "flex gap-1 mt-1 flex-wrap" }, nameBadges(row)) : null,
             ]);
         },
@@ -129,11 +131,11 @@ const columns = [
             if (upd?.hasUpdate) {
                 return h("span", {}, [
                     row.version_number,
-                    h("span", { class: "text-stone-400 mx-1" }, "→"),
-                    h("span", { class: "text-orange-500 font-medium" }, upd.latestNumber),
+                    h("span", { class: "mx-1", style: "color: var(--gameap-text-faint)" }, "→"),
+                    h("span", { class: "font-medium", style: "color: var(--gameap-warning-soft-text)" }, upd.latestNumber),
                 ]);
             }
-            return h("span", { class: "text-stone-600 dark:text-stone-300" }, row.version_number);
+            return h("span", { style: "color: var(--gameap-text-secondary)" }, row.version_number);
         },
     },
     {
@@ -159,7 +161,7 @@ const columns = [
                 buttons.push(
                     h(
                         GButton,
-                        { color: "blue", size: "small", disabled: busy.value, onClick: () => onUpdate(row) },
+                        { color: "green", loading: busy.value, size: "small", disabled: busy.value, onClick: () => onUpdate(row) },
                         () => [h(GIcon, { name: "sync", class: "mr-1" }), trans("action_update")]
                     )
                 );

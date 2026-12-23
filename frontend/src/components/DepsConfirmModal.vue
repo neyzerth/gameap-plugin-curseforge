@@ -3,33 +3,34 @@
         <n-spin :show="previewing">
             <div v-if="preview">
                 <template v-if="pendingDeps.length > 0">
-                    <p class="text-sm text-stone-600 dark:text-stone-300 mb-3">{{ trans('deps_intro') }}</p>
+                    <p class="text-sm mb-3" style="color: var(--gameap-text-secondary)">{{ trans('deps_intro') }}</p>
                     <div class="flex flex-col gap-2">
                         <div
                             v-for="d in pendingDeps"
                             :key="d.version_id"
-                            class="flex items-center gap-3 p-2 rounded border border-stone-200 dark:border-stone-700"
+                            class="flex items-center gap-3 p-2 rounded border"
+                            style="border-color: var(--gameap-border)"
                         >
                             <img
                                 v-if="d.icon_url"
                                 :src="icon(d.icon_url)"
                                 width="32"
                                 height="32"
-                                style="width: 32px; height: 32px; min-width: 32px; object-fit: cover; border-radius: 6px; background: rgba(120, 120, 120, 0.12)"
+                                style="width: 32px; height: 32px; min-width: 32px; object-fit: cover; border-radius: 6px; background: var(--gameap-surface-hover)"
                                 loading="lazy"
                             />
                             <div class="min-w-0 flex-1">
-                                <div class="text-sm font-medium text-stone-800 dark:text-stone-100 truncate">{{ d.name }}</div>
-                                <div class="text-xs text-stone-400 font-mono truncate">{{ d.version_number }}</div>
+                                <div class="text-sm font-medium truncate" style="color: var(--gameap-text)">{{ d.name }}</div>
+                                <div class="text-xs font-mono truncate" style="color: var(--gameap-text-faint)">{{ d.version_number }}</div>
                             </div>
-                            <div class="text-xs text-stone-400">{{ formatBytes(d.size) }}</div>
+                            <div class="text-xs" style="color: var(--gameap-text-faint)">{{ formatBytes(d.size) }}</div>
                         </div>
                     </div>
-                    <div class="mt-3 text-sm text-stone-500 dark:text-stone-400">
+                    <div class="mt-3 text-sm" style="color: var(--gameap-text-muted)">
                         {{ trans('deps_total') }}: <span class="font-medium">{{ formatBytes(preview.total_download_size) }}</span>
                     </div>
                 </template>
-                <p v-else class="text-sm text-stone-600 dark:text-stone-300">{{ trans('deps_none') }}</p>
+                <p v-else class="text-sm" style="color: var(--gameap-text-secondary)">{{ trans('deps_none') }}</p>
 
                 <n-alert v-if="preview.warnings.length > 0" type="warning" class="mt-3" :show-icon="true">
                     <div class="text-xs">
@@ -47,7 +48,7 @@
                 <GButton color="white" :disabled="installing" @click="emit('update:show', false)">
                     {{ trans('cancel') }}
                 </GButton>
-                <GButton color="green" :disabled="previewing || installing" @click="confirm">
+                <GButton color="green" :loading="installing" :disabled="previewing || installing" @click="confirm">
                     <GIcon :name="installing ? 'spinner' : 'download'" :class="installing ? 'fa-spin mr-1' : 'mr-1'" />
                     {{ installing ? trans('installing') : trans('confirm_install') }}
                 </GButton>

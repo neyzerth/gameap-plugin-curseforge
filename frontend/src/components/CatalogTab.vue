@@ -11,7 +11,7 @@
 
             <n-card v-else-if="loadError" size="small">
                 <div class="py-8 text-center">
-                    <div class="text-sm text-red-500 dark:text-red-400 mb-3">{{ loadError }}</div>
+                    <div class="text-sm mb-3" style="color: var(--gameap-danger)">{{ loadError }}</div>
                     <GButton color="white" size="small" @click="redetect">
                         <GIcon name="refresh" /><span class="ml-1">{{ trans('retry') }}</span>
                     </GButton>
@@ -20,11 +20,11 @@
 
             <n-card v-else-if="isVanilla" size="small">
                 <div class="py-10 text-center max-w-lg mx-auto">
-                    <GIcon name="puzzle-piece" size="xl" class="text-stone-300 dark:text-stone-600" />
-                    <div class="mt-3 font-medium text-stone-700 dark:text-stone-200">
+                    <GIcon name="puzzle-piece" size="xl" style="color: var(--gameap-text-faint)" />
+                    <div class="mt-3 font-medium" style="color: var(--gameap-text-secondary)">
                         {{ trans('vanilla_title') }}
                     </div>
-                    <div class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                    <div class="mt-1 text-sm" style="color: var(--gameap-text-muted)">
                         {{ trans('vanilla_text') }}
                     </div>
                     <GButton class="mt-4" color="white" size="small" :disabled="loading" @click="redetect">
@@ -34,12 +34,12 @@
             </n-card>
 
             <template v-else-if="state && state.loader">
-                <n-card v-if="!state.api_key_configured" size="small" class="mb-3" style="border-color: var(--n-warning-color)">
+                <n-card v-if="!state.api_key_configured" size="small" class="mb-3" style="border-color: var(--gameap-warning)">
                     <div class="py-2 text-center">
-                        <div class="font-medium text-stone-700 dark:text-stone-200">
+                        <div class="font-medium" style="color: var(--gameap-text-secondary)">
                             <GIcon name="exclamation-triangle" /> {{ trans('setup_title') }}
                         </div>
-                        <div class="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                        <div class="mt-1 text-sm" style="color: var(--gameap-text-muted)">
                             {{ trans('setup_text') }}
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                     <n-tab-pane name="installed">
                         <template #tab>
                             {{ trans('tab_installed') }}
-                            <span class="ml-1 text-stone-400">{{ installedCount }}</span>
+                            <span class="ml-1" style="color: var(--gameap-text-faint)">{{ installedCount }}</span>
                         </template>
                         <InstalledList
                             ref="installedRef"

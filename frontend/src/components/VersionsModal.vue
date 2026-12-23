@@ -9,15 +9,16 @@
                 <div
                     v-for="v in versions"
                     :key="v.id"
-                    class="border border-stone-200 dark:border-stone-700 rounded-lg p-3"
+                    class="border rounded-lg p-3"
+                    style="border-color: var(--gameap-border)"
                 >
                     <div class="flex items-start justify-between gap-3 flex-wrap">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <n-tag :type="tagType(v.version_type)" size="small" round>{{ typeLabel(v.version_type) }}</n-tag>
-                                <span class="font-medium text-stone-800 dark:text-stone-100">{{ v.version_number }}</span>
+                                <span class="font-medium" style="color: var(--gameap-text)">{{ v.version_number }}</span>
                             </div>
-                            <div class="text-xs text-stone-500 dark:text-stone-400 mt-1 flex items-center gap-3 flex-wrap">
+                            <div class="text-xs mt-1 flex items-center gap-3 flex-wrap" style="color: var(--gameap-text-muted)">
                                 <span>{{ (v.game_versions || []).join(', ') }}</span>
                                 <span class="inline-flex items-center gap-1">
                                     <GIcon name="download" size="sm" />{{ formatNumber(v.downloads) }}
@@ -27,30 +28,32 @@
                         </div>
                         <GButton
                             v-if="v.id === installedVersionId"
-                            color="gray"
+                            color="white"
                             size="small"
                             disabled
                         >
                             <GIcon name="check" class="mr-1" />{{ trans('action_installed') }}
                         </GButton>
-                        <GButton v-else color="blue" size="small" @click="emit('install', project, v.id)">
+                        <GButton v-else color="green" size="small" @click="emit('install', project, v.id)">
                             <GIcon name="download" class="mr-1" />{{ trans('action_install') }}
                         </GButton>
                     </div>
 
                     <div v-if="requiredDeps(v).length || optionalDeps(v).length" class="mt-2 text-xs">
-                        <span class="text-stone-500 dark:text-stone-400">{{ trans('dependencies') }}:</span>
+                        <span style="color: var(--gameap-text-muted)">{{ trans('dependencies') }}:</span>
                         <span
                             v-for="(d, i) in requiredDeps(v)"
                             :key="'r' + i"
-                            class="ml-1 px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300"
+                            class="ml-1 px-1.5 py-0.5 rounded"
+                            style="background: var(--gameap-surface-hover); color: var(--gameap-text-secondary)"
                         >
                             {{ depLabel(d) }} · {{ trans('dep_required') }}
                         </span>
                         <span
                             v-for="(d, i) in optionalDeps(v)"
                             :key="'o' + i"
-                            class="ml-1 px-1.5 py-0.5 rounded bg-stone-50 dark:bg-stone-800 text-stone-400"
+                            class="ml-1 px-1.5 py-0.5 rounded"
+                            style="background: var(--gameap-surface-hover); color: var(--gameap-text-faint)"
                         >
                             {{ depLabel(d) }} · {{ trans('dep_optional') }}
                         </span>
@@ -58,7 +61,8 @@
 
                     <div
                         v-if="v.changelog"
-                        class="mt-2 text-xs text-stone-500 dark:text-stone-400 whitespace-pre-wrap max-h-32 overflow-y-auto border-t border-stone-100 dark:border-stone-800 pt-2"
+                        class="mt-2 text-xs whitespace-pre-wrap max-h-32 overflow-y-auto pt-2"
+                        style="color: var(--gameap-text-muted); border-top: 1px solid var(--gameap-border)"
                     >
                         {{ v.changelog }}
                     </div>
